@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Opening your homework | Science Quest by Curious Nest</title>
+<link rel="icon" type="image/png" href="img/sq-favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=45">
+<style>
+  .nestbox{max-width:520px;margin:12vh auto;padding:28px;text-align:center}
+  .nestbox h1{font-size:26px;margin:0 0 8px}
+  .nestbox p{font-weight:700;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="panel nestbox"><h1 id="t">🔬 Opening your homework…</h1><p id="m">Just a moment.</p></div>
+<script src="js/store.js?v=45"></script>
+<script>
+/* Homework set in Nestlings (Nestopia): the child arrives with a one-time ticket,
+   is signed in to Science Quest and taken straight to the story or practice. */
+(async function(){
+  var URL_ = 'https://xpbkdnkfufkahaszfycd.supabase.co', KEY_ = 'sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG';
+  var tk = new URLSearchParams(location.search).get('nest');
+  try { history.replaceState(null, '', location.pathname); } catch(e){}
+  function fail(msg){ document.getElementById('t').textContent = '🔬 Science Quest';
+    document.getElementById('m').innerHTML = msg + '<br><br><a class="btn pri" href="index.html">Go to Science Quest</a>'; }
+  if (!tk) return fail('This page opens homework from Nestlings.');
+  var d = null;
+  try {
+    var r = await fetch(URL_ + '/rest/v1/rpc/nest_sq_ticket', { method: 'POST',
+      headers: { apikey: KEY_, Authorization: 'Bearer ' + KEY_, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_ticket: tk }) });
+    d = r.ok ? await r.json() : null;
+  } catch(e){ return fail('We could not reach Science Quest. Check the internet and try again.'); }
+  if (!d || !d.code) {
+    var e = d && d.error;
+    return fail(e === 'nokid' ? 'Your Science Quest account isn’t linked to Nestlings yet. Ask your teacher.'
+      : e === 'gone' ? 'Your teacher has removed this homework.'
+      : 'That homework link has run out. Go back to Nestlings and tap the button again.');
+  }
+  if (window.SQ_STORE.signedIn()) window.SQ_STORE.logout();
+  var err = await window.SQ_STORE.login(d.code);
+  if (err) return fail(err);
+  location.replace(d.kind === 'story' ? 'story.html?s=' + encodeURIComponent(d.item) : 'practice.html?o=' + encodeURIComponent(d.item));
+})();
+</script>
+</body>
+</html>
