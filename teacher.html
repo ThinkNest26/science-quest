@@ -34,6 +34,18 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
 .glcols{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media (max-width:700px){.glcols{grid-template-columns:1fr}.glbar{grid-template-columns:120px 1fr 50px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  .kt-wrap{margin:8px 0}
+  table.kt{width:100%;border-collapse:collapse}
+  table.kt th{text-align:left;font-size:13px;padding:4px 6px;color:inherit;opacity:.8}
+  table.kt th small{font-weight:400}
+  table.kt td{padding:3px 4px}
+  table.kt input{width:100%;box-sizing:border-box;margin:0}
+  .kt-x{border:0;background:transparent;font-size:16px;cursor:pointer;opacity:.6;padding:4px 8px}
+  .kt-x:hover{opacity:1}
+  .kt-add{margin-top:6px;border:1.5px dashed currentColor;background:transparent;border-radius:999px;padding:7px 16px;font:inherit;font-weight:700;cursor:pointer;opacity:.85}
+  .kt-hint{font-size:12.5px;opacity:.7;margin:6px 0 0}
+</style>
 </head>
 <body>
 <header class="top noprint">
@@ -56,6 +68,38 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
 <script src="js/practice-more.js?v=45"></script>
 <script src="js/world.js?v=51"></script>
 <script src="js/report.js?v=53"></script>
+<script>
+/* Add-children table (same layout as Nestopia): Student ID · First name · Last name.
+   Teachers can also paste three columns from Excel (ID, first name, last name) into any box. */
+(function(){
+  const ea = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const row = v => { v = v || ["", "", ""]; return `<tr><td><input class="kt-n" value="${ea(v[0])}" placeholder="e.g. 20145" aria-label="Student ID"></td><td><input class="kt-f" value="${ea(v[1])}" aria-label="First name"></td><td><input class="kt-l" value="${ea(v[2])}" aria-label="Last name"></td><td><button type="button" class="kt-x" aria-label="Remove this row" onclick="this.closest('tr').remove()">✕</button></td></tr>`; };
+  window.kidTable = (id, n) => `<div class="kt-wrap"><table class="kt" id="${id}"><thead><tr><th>Student ID <small>(optional)</small></th><th>First name</th><th>Last name</th><th></th></tr></thead><tbody>${Array.from({ length: n || 3 }, () => row()).join("")}</tbody></table>
+    <button type="button" class="kt-add" onclick="kidTableAdd('${id}')">+ Add student</button>
+    <p class="kt-hint">The student ID links a child to Nestopia, if your school uses it. Tip: you can paste a list from Excel (Student ID, First name, Last name) into the first box.</p></div>`;
+  window.kidTableAdd = id => { const tb = document.querySelector("#" + id + " tbody"); tb.insertAdjacentHTML("beforeend", row()); tb.lastElementChild.querySelector("input").focus(); };
+  window.kidTableRead = id => {
+    const rows = [...document.querySelectorAll("#" + id + " tbody tr")].map(tr => ({
+      ext_ref: tr.querySelector(".kt-n").value.trim() || null,
+      first_name: tr.querySelector(".kt-f").value.replace(/\s+/g, " ").trim().slice(0, 40),
+      last_name: tr.querySelector(".kt-l").value.replace(/\s+/g, " ").trim().slice(0, 60) || null })).filter(r => r.ext_ref || r.first_name || r.last_name);
+    const bad = rows.filter(r => !r.first_name || !r.last_name), nums = rows.map(r => (r.ext_ref || "").toLowerCase()).filter(Boolean);
+    return { rows, bad, dupe: nums.find((n, k) => nums.indexOf(n) !== k) || null };
+  };
+  document.addEventListener("paste", e => {
+    const inp = e.target; if (!inp || !inp.closest || !inp.closest("table.kt")) return;
+    const t = (e.clipboardData || window.clipboardData).getData("text"); if (!/[\t\n]/.test(t)) return;
+    e.preventDefault();
+    let tr = inp.closest("tr"); const tb = tr.parentNode;
+    t.replace(/\r/g, "").split("\n").filter(l => l.trim()).forEach((l, i) => {
+      if (i > 0) { tr = tr.nextElementSibling || (tb.insertAdjacentHTML("beforeend", row()), tb.lastElementChild); }
+      const c = l.split("\t").map(x => x.trim());
+      const v = c.length >= 3 ? [c[0], c[1], c[2]] : c.length === 2 ? ["", c[0], c[1]] : ["", c[0], ""];
+      tr.querySelector(".kt-n").value = v[0]; tr.querySelector(".kt-f").value = v[1]; tr.querySelector(".kt-l").value = v[2];
+    });
+  });
+})();
+</script>
 <script>
 (function(){
   var sb = supabase.createClient('https://xpbkdnkfufkahaszfycd.supabase.co','sb_publishable_QIAV_9tLUBbDCu7FHqaTEw_zYQ0teEG');
@@ -179,7 +223,7 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     var G = window.SQ_GRADE[c.grade] || {topics:(window.SQ_CHAL_TOPICS||{})[c.grade] || [], stories:[]}, CH = (window.SQ_CHAL||{})[c.grade] || {};
     var ks = kids.filter(function(k){return k.class_id===cur;});
     var h = '<div class="tbox"><h2>'+esc(c.name)+' · '+GR[c.grade]+'</h2>'+
-      '<label class="jl" for="nm">Add children (one first name per line)</label><textarea class="jt" id="nm" placeholder="Amira&#10;Noah&#10;Priya"></textarea>'+
+      '<h3 style="margin:8px 0 4px;font-size:17px">Add children</h3>'+kidTable('skt',3)+'<p class="kt-hint" id="sktm" style="color:#B4473A;opacity:1;font-weight:700"></p>'+
       '<p style="margin-top:10px"><button class="btn pri" id="add">Add children and make codes</button> '+(ks.length?'<button class="btn sec" id="cards">🖨 Print code cards</button>':'')+' <button class="mini red" id="delc">Delete this class</button></p></div>';
     if (!ks.length) return h;
     h += '<div class="tbox"><h2>Progress</h2><div class="scroll"><table class="pt"><tr><th>Child</th><th>Code</th><th>Stories</th>'+
@@ -187,7 +231,7 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     ks.forEach(function(k){
       var p = prog[k.id] || {badges:{}, stars:{}, hands:{}, journal:[]};
       var nb = G.stories.filter(function(s){ return p.badges[s.id]; }).length;
-      h += '<tr><td><b>'+esc(k.first_name)+'</b>'+(k.ext_ref?'<br><small style="color:var(--muted,#777)">No. '+esc(k.ext_ref)+'</small>':'')+'</td><td><span class="code">'+fmt(k.code)+'</span></td><td>'+nb+' / '+G.stories.length+'</td>'+
+      h += '<tr><td><b>'+esc(k.first_name)+(k.last_name?' '+esc(k.last_name):'')+'</b>'+(k.ext_ref?'<br><small style="color:var(--muted,#777)">No. '+esc(k.ext_ref)+'</small>':'')+'</td><td><span class="code">'+fmt(k.code)+'</span></td><td>'+nb+' / '+G.stories.length+'</td>'+
         G.topics.map(function(t){ var ch = CH[t.id]; if (!ch) return '<td>-</td>';
           var q = p.stars['quiz-'+c.grade+'-'+t.id]||0, m = ch.mystery.filter(function(x){ return p.stars['myst-'+x.id]; }).length;
           return '<td>'+('★★★'.slice(0,q)+'☆☆☆'.slice(0,3-q))+' · '+m+'/'+ch.mystery.length+' · '+(p.hands[ch.hands.id]?'✅':'–')+'</td>'; }).join('')+
@@ -260,10 +304,12 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
   function bindClass(){
     var c = classes.filter(function(x){return x.id===cur;})[0];
     document.getElementById('add').onclick = async function(){
-      var names = document.getElementById('nm').value.split(/\n|,/).map(function(s){return s.trim();}).filter(Boolean);
-      if (!names.length) return;
+      var t = kidTableRead('skt'), m = document.getElementById('sktm');
+      if (t.bad.length) { m.textContent = 'Every child needs a first name and a last name.'; return; }
+      if (t.dupe) { m.textContent = 'Two children have the same student ID (' + t.dupe + '). Each ID must be different.'; return; }
+      if (!t.rows.length) { m.textContent = 'Type at least one child.'; return; }
       this.disabled = true;
-      var r = await sb.rpc('sq_add_students', {p_class:cur, p_names:names});
+      var r = await sb.rpc('sq_add_kids', {p_class:cur, p_kids:t.rows});
       if (r.error) alert('Sorry, that did not work: ' + r.error.message);
       await load(); home();
     };
