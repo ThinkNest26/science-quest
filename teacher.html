@@ -224,7 +224,7 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     var ks = kids.filter(function(k){return k.class_id===cur;});
     var h = '<div class="tbox"><h2>'+esc(c.name)+' · '+GR[c.grade]+'</h2>'+
       '<h3 style="margin:8px 0 4px;font-size:17px">Add children</h3>'+kidTable('skt',3)+'<p class="kt-hint" id="sktm" style="color:#B4473A;opacity:1;font-weight:700"></p>'+
-      '<p style="margin-top:10px"><button class="btn pri" id="add">Add children and make codes</button> '+(ks.length?'<button class="btn sec" id="cards">🖨 Print code cards</button>':'')+' <button class="mini red" id="delc">Delete this class</button></p></div>';
+      '<p style="margin-top:10px"><button class="btn pri" id="add">Add children and make codes</button> '+(ks.length?'<button class="btn sec" id="cards">Print code cards</button>':'')+' <button class="mini red" id="delc">Delete this class</button></p></div>';
     if (!ks.length) return h;
     h += '<div class="tbox"><h2>Progress</h2><div class="scroll"><table class="pt"><tr><th>Child</th><th>Code</th><th>Stories</th>'+
       G.topics.map(function(t){ return '<th>'+esc(t.name)+'<br><span style="text-transform:none;letter-spacing:0">quiz · mysteries · hands-on</span></th>'; }).join('')+'<th>Journal</th><th></th></tr>';
@@ -247,15 +247,15 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     h += '<div class="scroll"><table class="pt kgrid"><tr><th>Child</th>'+objs.map(function(o,i){ return '<th title="'+esc(o.short)+': '+esc(o.nc)+'">'+(i+1)+'</th>'; }).join('')+'<th>Secure</th><th>Stories read</th><th>Reading score</th><th></th></tr>';
     ks.forEach(function(k){
       var p = prog[k.id] || {}, sm = R.summary(c.grade, p), sk = p.skills || {};
-      h += '<tr><td><b>'+esc(k.first_name)+'</b>'+(sk['champ-'+c.grade]?' 🏆':'')+'</td>'+objs.map(function(o){ var r = sk[o.id], L = R.LEVELS[R.level(r)];
+      h += '<tr><td><b>'+esc(k.first_name)+'</b>'+(sk['champ-'+c.grade]?'':'')+'</td>'+objs.map(function(o){ var r = sk[o.id], L = R.LEVELS[R.level(r)];
           return '<td title="'+esc(o.short)+' · '+L.n+(r&&r.n?' · '+r.r+' of '+r.n+' right':'')+'" style="background:'+L.c+';color:'+L.t+';text-align:center;font-weight:900">'+(r&&r.n?Math.round(r.r/r.n*100)+'%':'')+((sk['sup-'+o.id]||{}).ok?' 🌟':'')+'</td>'; }).join('')+
         '<td><b>'+sm.counts[3]+'</b> / '+sm.objs+'</td><td>'+sm.read+' / '+sm.stories+'</td><td>'+(sm.comp==null?'–':Math.round(sm.comp*100)+'%')+'</td>'+
-        '<td><button class="mini" data-rep="'+k.id+'">📄 Report</button></td></tr>';
+        '<td><button class="mini" data-rep="'+k.id+'">Report</button></td></tr>';
     });
     // class average row
     if (objs.length) h += '<tr><td><b>Class</b></td>'+objs.map(function(o){ var n = 0, s = 0; ks.forEach(function(k){ var p = prog[k.id]; if (p && p.skills && p.skills[o.id]) { n++; s += R.level(p.skills[o.id])===3 ? 1 : 0; } });
         return '<td style="text-align:center;font-size:12px;font-weight:800;color:var(--muted)">'+(n ? s+'/'+n : '')+'</td>'; }).join('')+'<td colspan="4" style="font-size:12px;color:var(--muted);font-weight:700">children secure / children who have tried</td></tr>';
-    h += '</table></div><p style="margin-top:12px"><button class="btn sec" id="allrep">🖨 Print reports for every child</button></p>';
+    h += '</table></div><p style="margin-top:12px"><button class="btn sec" id="allrep">Print reports for every child</button></p>';
     if (objs.length) h += '<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:900;color:var(--teal)">Show the objectives</summary><ol style="font-weight:700;color:var(--ink2)">'+objs.map(function(o){ return '<li><b>'+esc(o.short)+'</b>: '+esc(o.nc)+'</li>'; }).join('')+'</ol></details>';
     h += '</div>';
     // where the class needs the most support
@@ -265,7 +265,7 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
         return {o:o, n:tried.length, sec:sec, acc:tried.length ? a/tried.length : 0, need:need, near:near}; });
       var focus = rows.filter(function(x){ return x.n && x.sec < x.n; }).sort(function(p,q){ return (p.sec/p.n - q.sec/q.n) || (p.acc - q.acc); }).slice(0,8);
       var none = rows.filter(function(x){ return !x.n; });
-      h += '<div class="tbox"><h2>🎯 Areas to support</h2><p style="color:var(--ink2);font-weight:700;margin:0 0 10px">The objectives the class finds hardest, starting with the biggest need. Use the names to plan small-group support.</p>';
+      h += '<div class="tbox"><h2>Areas to support</h2><p style="color:var(--ink2);font-weight:700;margin:0 0 10px">The objectives the class finds hardest, starting with the biggest need. Use the names to plan small-group support.</p>';
       if (!focus.length) h += '<p style="color:var(--muted);font-weight:700">'+(rows.some(function(x){return x.n;}) ? 'Every child who has practised is secure so far. Brilliant!' : 'No Science Practice yet. Areas to support will appear once children start practising.')+'</p>';
       else h += '<div class="scroll"><table class="pt"><tr><th>Objective</th><th>Class accuracy</th><th>Secure</th><th>Needs support</th><th>Nearly there</th></tr>'+focus.map(function(x){ var p = Math.round(x.acc*100), col = x.acc>=.8?'#47A86A':x.acc>=.5?'#F6B93B':'#E0607E';
           return '<tr><td><b>'+esc(x.o.short)+'</b><br><span style="font-size:12px;color:var(--muted);font-weight:600">'+esc(x.o.nc)+'</span></td>'+
@@ -288,11 +288,11 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
       });
       function bar(x){ var t = tot[x]; if (!t || !t[1]) return ''; var p = t[0]/t[1], col = p>=.8?'#47A86A':p>=.5?'#F6B93B':'#E0607E';
         return '<div class="glbar"><span>'+names[x]+'</span><span class="bar"><b style="width:'+Math.round(p*100)+'%;background:'+col+'"></b></span><span>'+Math.round(p*100)+'%</span></div>'; }
-      h += '<div class="tbox"><h2>📝 GL Test Practice</h2><p style="color:var(--ink2);font-weight:700;margin:0 0 10px">'+took+' of '+ks.length+' children have taken a GL practice test. The chart shows the percentage of questions the class answered correctly in each area (latest try of Test A and Test B).</p>';
+      h += '<div class="tbox"><h2>GL Test Practice</h2><p style="color:var(--ink2);font-weight:700;margin:0 0 10px">'+took+' of '+ks.length+' children have taken a GL practice test. The chart shows the percentage of questions the class answered correctly in each area (latest try of Test A and Test B).</p>';
       if (took) {
         var areas = ['B','C','P','K','A','W'].filter(function(x){ return tot[x] && tot[x][1]; }).sort(function(p,q){ return tot[p][0]/tot[p][1] - tot[q][0]/tot[q][1]; });
         h += '<div class="glcols"><div><h3 style="font-size:16px">Science areas</h3>'+bar('B')+bar('C')+bar('P')+'</div><div><h3 style="font-size:16px">GL skill areas</h3>'+bar('K')+bar('A')+bar('W')+'</div></div>';
-        if (areas.length) h += '<p style="background:var(--roseL);color:#7A2540;border-radius:12px;padding:10px 14px;font-weight:800;margin:12px 0">🎯 The class needs the most support with <b>'+esc(names[areas[0]])+'</b> ('+Math.round(tot[areas[0]][0]/tot[areas[0]][1]*100)+'% correct)'+(areas[1] ? ', then <b>'+esc(names[areas[1]])+'</b> ('+Math.round(tot[areas[1]][0]/tot[areas[1]][1]*100)+'%)' : '')+'.</p>';
+        if (areas.length) h += '<p style="background:var(--roseL);color:#7A2540;border-radius:12px;padding:10px 14px;font-weight:800;margin:12px 0">The class needs the most support with <b>'+esc(names[areas[0]])+'</b> ('+Math.round(tot[areas[0]][0]/tot[areas[0]][1]*100)+'% correct)'+(areas[1] ? ', then <b>'+esc(names[areas[1]])+'</b> ('+Math.round(tot[areas[1]][0]/tot[areas[1]][1]*100)+'%)' : '')+'.</p>';
         h += '<div class="scroll"><table class="pt"><tr><th>Child</th><th>Test A (latest)</th><th>Test B (latest)</th><th>Area to support</th></tr>'+rows+'</table></div>';
       } else h += '<p style="color:var(--muted);font-weight:700">No results yet. Children find the tests on the GL Practice page.</p>';
       h += '</div>';
@@ -315,7 +315,7 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     };
     var cards = document.getElementById('cards'); if (cards) cards.onclick = function(){
       var ks = kids.filter(function(k){return k.class_id===cur;});
-      main.innerHTML = '<p class="noprint" style="margin-top:20px"><button class="btn pri" onclick="window.print()">🖨 Print</button> <button class="btn sec" id="bk">Back</button></p><div class="cards">'+
+      main.innerHTML = '<p class="noprint" style="margin-top:20px"><button class="btn pri" onclick="window.print()">Print</button> <button class="btn sec" id="bk">Back</button></p><div class="cards">'+
         ks.map(function(k){ return '<div class="ccode"><img src="img/sq-bird.png" alt="" width="40" height="40"><b>'+esc(k.first_name)+'</b><span class="code">'+fmt(k.code)+'</span><small>science.thinknest.education</small><small>'+esc(c.name)+' · Science Quest</small></div>'; }).join('')+'</div>';
       document.getElementById('bk').onclick = home;
     };
@@ -337,7 +337,7 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
       if (!confirm('Remove this child and their progress? This cannot be undone.')) return;
       await sb.from('sq_students').delete().eq('id', b.getAttribute('data-dk')); await load(); home(); }; });
     function showReports(list){
-      main.innerHTML = '<p class="noprint" style="margin-top:20px"><button class="btn pri" onclick="window.print()">🖨 Print</button> <button class="btn sec" id="bk">Back to class</button></p>'+
+      main.innerHTML = '<p class="noprint" style="margin-top:20px"><button class="btn pri" onclick="window.print()">Print</button> <button class="btn sec" id="bk">Back to class</button></p>'+
         list.map(function(k, i){ return '<div style="'+(i?'break-before:page;':'')+'">'+SQ_REPORT.html({name:k.first_name, cls:c.name, grade:c.grade, data:prog[k.id]||{}, forParents:true})+'</div>'; }).join('');
       document.getElementById('bk').onclick = home; window.scrollTo({top:0});
     }
