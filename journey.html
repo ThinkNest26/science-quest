@@ -54,6 +54,7 @@
 <footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original stories and characters. Not affiliated with any publisher or exam board.</span></div></footer>
 
 <script src="js/wonder-kg2.js?v=1"></script>
+<script src="js/wonder-g1.js?v=1"></script>
 <script src="js/avatar.js?v=52"></script>
 <script src="js/store.js?v=45"></script>
 <script src="js/voice.js?v=1"></script>
@@ -64,7 +65,7 @@
   var stage = document.getElementById('stage');
   if (!J) { stage.innerHTML = '<div class="panel"><h2>Journey not found</h2><p><a href="wonder.html">Back to Wonder Journeys</a></p></div>'; return; }
   document.title = J.q + ' | Science Quest';
-  document.getElementById('title').textContent = J.child + '’s wonder';
+  document.getElementById('title').textContent = J.child + '’s wonder' + (J.place ? ' · ' + J.place : '');
   var STEPS = ['Real-life story', 'Wonder question', 'Find out', 'The answer', 'Show what you know'];
   var step = 0, page = 0, fi = 0, qi = 0, stars = 0, guess = null;
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
