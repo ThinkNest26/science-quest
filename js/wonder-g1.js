@@ -6,7 +6,7 @@ window.SQ_WONDER = window.SQ_WONDER || {};
 window.SQ_WONDER.g1 = { name: 'Grade 1', year: 'Year 2', journeys: [
 
 /* ================= LIVING THINGS AND THEIR HABITATS ================= */
-{ id: 'w-g1-living-1', topic: 'living', topicName: 'Living things and their habitats', icon: '🦀', child: 'Kenji', place: 'Okinawa, Japan', badge: 'Life Detective',
+{ id: 'w-g1-living-1', keepText: ['s1'], topic: 'living', topicName: 'Living things and their habitats', icon: '🦀', child: 'Kenji', place: 'Okinawa, Japan', badge: 'Life Detective',
   q: 'How can I tell if something is alive, was alive, or was never alive?',
   nc: 'Explore and compare the differences between things that are living, dead, and things that have never been alive',
   story: [
@@ -103,7 +103,7 @@ window.SQ_WONDER.g1 = { name: 'Grade 1', year: 'Year 2', journeys: [
     { q: 'What does the new shoot use to grow before it has leaves?', o: ['The food stored in the bulb', 'Sweets', 'Nothing'], a: 0 },
     { q: 'What is the right order?', o: ['Bulb, shoot, bud, flower', 'Flower, bud, bulb, shoot', 'Bud, bulb, flower, shoot'], a: 0 } ] },
 
-{ id: 'w-g1-plants-2', topic: 'plants', topicName: 'Plants', icon: '🫘', child: 'Mateo', place: 'Cusco, Peru', badge: 'Fair Test Farmer',
+{ id: 'w-g1-plants-2', keepText: ['s1'], topic: 'plants', topicName: 'Plants', icon: '🫘', child: 'Mateo', place: 'Cusco, Peru', badge: 'Fair Test Farmer',
   q: 'Why did my bean plant in the cupboard go yellow?',
   nc: 'Find out and describe how plants need water, light and a suitable temperature to grow and stay healthy',
   story: [
@@ -225,7 +225,7 @@ window.SQ_WONDER.g1 = { name: 'Grade 1', year: 'Year 2', journeys: [
     { q: 'Why do we eat fruit and vegetables?', o: ['They keep us well', 'They are made of plastic', 'They make our hands dirty'], a: 0 } ] },
 
 /* ================= USES OF EVERYDAY MATERIALS ================= */
-{ id: 'w-g1-materials-1', topic: 'materials', topicName: 'Uses of everyday materials', icon: '🏠', child: 'Aputi', place: 'Nunavut, Canada', badge: 'Home Builder',
+{ id: 'w-g1-materials-1', keepText: ['s1','s2','s3'], topic: 'materials', topicName: 'Uses of everyday materials', icon: '🏠', child: 'Aputi', place: 'Nunavut, Canada', badge: 'Home Builder',
   q: 'Why are homes made of different materials around the world?',
   nc: 'Identify and compare the suitability of a variety of everyday materials, including wood, metal, plastic, glass, brick, rock, paper and cardboard for particular uses',
   story: [
@@ -249,7 +249,7 @@ window.SQ_WONDER.g1 = { name: 'Grade 1', year: 'Year 2', journeys: [
     { q: 'What do thick mud walls do in a hot place?', o: ['Keep the heat out', 'Melt in the rain only', 'Make the house shiny'], a: 0 },
     { q: 'Which material is best for a window?', o: ['Glass', 'Wood', 'Brick'], a: 0 } ] },
 
-{ id: 'w-g1-materials-2', topic: 'materials', topicName: 'Uses of everyday materials', icon: '🧥', child: 'Isla', place: 'Glasgow, Scotland', badge: 'Waterproof Wizard',
+{ id: 'w-g1-materials-2', keepText: ['s1','s2'], topic: 'materials', topicName: 'Uses of everyday materials', icon: '🧥', child: 'Isla', place: 'Glasgow, Scotland', badge: 'Waterproof Wizard',
   q: 'How did people in rainy Scotland finally stay dry?',
   nc: 'Identify and compare the suitability of everyday materials for particular uses; true story: Charles Macintosh, Glasgow, 1823',
   story: [

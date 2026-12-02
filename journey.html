@@ -30,6 +30,7 @@
   .spread.haspic .spic{position:static;background:none;padding:0}
   .spread.haspic .story-text,.spread.haspic .reader>.qtitle,.spread.haspic .reader>.ans-text{display:none}
   .spread.haspic .reader{padding-top:14px}
+  .spread.haspic.keeptext .story-text{display:block}
   .wqpanel .wqpic .ph{display:none}
   .wqpanel .wqpic img{width:100%;border-radius:18px;display:block;margin-bottom:16px}
   .wqpanel.haspic .qtitle{display:none}
@@ -54,7 +55,7 @@
 <footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original stories and characters. Not affiliated with any publisher or exam board.</span></div></footer>
 
 <script src="js/wonder-kg2.js?v=1"></script>
-<script src="js/wonder-g1.js?v=1"></script>
+<script src="js/wonder-g1.js?v=2"></script>
 <script src="js/avatar.js?v=52"></script>
 <script src="js/store.js?v=45"></script>
 <script src="js/voice.js?v=1"></script>
@@ -71,8 +72,8 @@
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   window.sqNoPic = function(img){ var d = document.createElement('div'); d.className = 'ph'; d.innerHTML = '<b>'+J.icon+'</b>Picture coming soon'; img.replaceWith(d); };
-  window.sqHasPic = function(img){ var s = img.closest('.spread, .panel'); if (s) s.classList.add('haspic'); };
-  function pic(name, alt){ return '<img src="img/wonder/'+J.id+'/'+name+'.jpg" alt="'+esc(alt||'')+'" onload="sqHasPic(this)" onerror="sqNoPic(this)">'; }
+  window.sqHasPic = function(img){ var s = img.closest('.spread, .panel'); if (s) { s.classList.add('haspic'); if ((J.keepText||[]).indexOf(img.dataset.n) >= 0) s.classList.add('keeptext'); } };
+  function pic(name, alt){ return '<img data-n="'+name+'" src="img/wonder/'+J.id+'/'+name+'.jpg" alt="'+esc(alt||'')+'" onload="sqHasPic(this)" onerror="sqNoPic(this)">'; }
   function listenBtn(){ return V.can ? '<button class="chipbtn" id="listen">🔊 Read it to me</button> <button class="chipbtn" id="spd">🐢 '+V.speed()+'</button>' : ''; }
   function wireListen(text){
     var L = document.getElementById('listen'), S = document.getElementById('spd');

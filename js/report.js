@@ -142,6 +142,16 @@
         h += '<tr><td><b>'+esc(x.title)+'</b></td><td>'+esc(x.place)+'</td><td>'+(r ? r.s+' / '+r.of : (b?'Read':'Not read yet'))+'</td><td>'+(r ? r.n : (b?1:'–'))+'</td></tr>'; });
       h += '</table>';
     }
+    // Wonder Journeys (real-life story, wonder question, find out step by step)
+    var WJ = ((window.SQ_WONDER||{})[grade]||{}).journeys || [];
+    if (WJ.length) {
+      var wd = WJ.filter(function(x){ return rd[x.id] || (data.badges||{})[x.id]; });
+      h += '<h3>Wonder Journeys</h3><p class="rnote">Each journey starts with a real-life story and a wonder question, then finds out the answer step by step. '+wd.length+' of '+WJ.length+' completed.</p>';
+      h += '<table class="rtab rstories"><tr><th>Wonder question</th><th>Place</th><th>First-time quiz score</th><th>Times completed</th></tr>';
+      WJ.forEach(function(x){ var r = rd[x.id], b = (data.badges||{})[x.id];
+        h += '<tr><td><b>'+esc(x.q)+'</b>'+(b?' <span class="rbadge">★ '+esc(x.badge)+'</span>':'')+'</td><td>'+esc(x.place||'')+'</td><td>'+(r ? r.s+' / '+r.of : (b?'Done':'Not started'))+'</td><td>'+(r ? r.n : (b?1:'–'))+'</td></tr>'; });
+      h += '</table>';
+    }
     if (o.forParents) h += '<p class="rnote" style="margin-top:14px">Ideas for home: read a Science Quest story together, ask your child to explain what they found out, and try a hands-on challenge from the Science Challenges page.</p>';
     h += '<p class="rfoot">Science Quest by Curious Nest · Powered by ThinkNest Education</p></div>';
     return h;

@@ -67,7 +67,9 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
 <script src="js/practice.js?v=45"></script>
 <script src="js/practice-more.js?v=45"></script>
 <script src="js/world.js?v=51"></script>
-<script src="js/report.js?v=53"></script>
+<script src="js/wonder-kg2.js?v=1"></script>
+<script src="js/wonder-g1.js?v=2"></script>
+<script src="js/report.js?v=54"></script>
 <script>
 /* Add-children table (same layout as Nestopia): Student ID · First name · Last name.
    Teachers can also paste three columns from Excel (ID, first name, last name) into any box. */
@@ -226,12 +228,12 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
       '<h3 style="margin:8px 0 4px;font-size:17px">Add children</h3>'+kidTable('skt',3)+'<p class="kt-hint" id="sktm" style="color:#B4473A;opacity:1;font-weight:700"></p>'+
       '<p style="margin-top:10px"><button class="btn pri" id="add">Add children and make codes</button> '+(ks.length?'<button class="btn sec" id="cards">Print code cards</button>':'')+' <button class="mini red" id="delc">Delete this class</button></p></div>';
     if (!ks.length) return h;
-    h += '<div class="tbox"><h2>Progress</h2><div class="scroll"><table class="pt"><tr><th>Child</th><th>Code</th><th>Stories</th>'+
+    h += '<div class="tbox"><h2>Progress</h2><div class="scroll"><table class="pt"><tr><th>Child</th><th>Code</th><th>Stories</th><th>Wonder Journeys</th>'+
       G.topics.map(function(t){ return '<th>'+esc(t.name)+'<br><span style="text-transform:none;letter-spacing:0">quiz · mysteries · hands-on</span></th>'; }).join('')+'<th>Journal</th><th></th></tr>';
     ks.forEach(function(k){
       var p = prog[k.id] || {badges:{}, stars:{}, hands:{}, journal:[]};
-      var nb = G.stories.filter(function(s){ return p.badges[s.id]; }).length;
-      h += '<tr><td><b>'+esc(k.first_name)+(k.last_name?' '+esc(k.last_name):'')+'</b>'+(k.ext_ref?'<br><small style="color:var(--muted,#777)">No. '+esc(k.ext_ref)+'</small>':'')+'</td><td><span class="code">'+fmt(k.code)+'</span></td><td>'+nb+' / '+G.stories.length+'</td>'+
+      var nb = G.stories.filter(function(s){ return p.badges[s.id]; }).length, WJ = ((window.SQ_WONDER||{})[c.grade]||{}).journeys || [], nw = WJ.filter(function(j){ return p.badges[j.id]; }).length;
+      h += '<tr><td><b>'+esc(k.first_name)+(k.last_name?' '+esc(k.last_name):'')+'</b>'+(k.ext_ref?'<br><small style="color:var(--muted,#777)">No. '+esc(k.ext_ref)+'</small>':'')+'</td><td><span class="code">'+fmt(k.code)+'</span></td><td>'+nb+' / '+G.stories.length+'</td><td>'+(WJ.length ? nw+' / '+WJ.length : '–')+'</td>'+
         G.topics.map(function(t){ var ch = CH[t.id]; if (!ch) return '<td>-</td>';
           var q = p.stars['quiz-'+c.grade+'-'+t.id]||0, m = ch.mystery.filter(function(x){ return p.stars['myst-'+x.id]; }).length;
           return '<td>'+('★★★'.slice(0,q)+'☆☆☆'.slice(0,3-q))+' · '+m+'/'+ch.mystery.length+' · '+(p.hands[ch.hands.id]?'✅':'–')+'</td>'; }).join('')+
