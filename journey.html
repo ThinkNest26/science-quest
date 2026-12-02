@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonder Journey | Science Quest by Curious Nest</title>
+<link rel="icon" type="image/png" href="img/sq-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=45">
+<style>
+  .wq{display:flex;gap:12px;align-items:center;background:#FFF8E6;border:2px solid #F6D58A;border-radius:18px;padding:12px 16px;margin:16px 0 0;font-family:Nunito,sans-serif;font-weight:900;font-size:clamp(17px,2.2vw,21px);color:var(--ink)}
+  .wq span{font-size:28px}
+  .ph{width:100%;aspect-ratio:4/3;border-radius:18px;background:#EEF6FF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--muted);font-weight:800;font-size:14px}
+  .ph b{font-size:72px;line-height:1}
+  .spic img{width:100%;border-radius:18px;display:block}
+  .chk{margin-top:16px;padding-top:14px;border-top:2px dashed var(--line)}
+  .chk h3{font-size:18px;margin:0 0 10px}
+  .tryit{margin-top:16px;background:#E9F7F4;border-radius:16px;padding:12px 16px;font-weight:700}
+  .tryit b{display:block;color:var(--tealD);margin-bottom:4px}
+  .guesses .opt{display:block;width:100%;margin-bottom:10px}
+  .then{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .then div{border-radius:16px;padding:12px 16px;font-weight:800}
+  .then .a{background:#F3EFFD;color:#5B45B0}.then .b{background:#E9F7F4;color:var(--tealD)}
+  .then small{display:block;font-size:12px;opacity:.8;margin-bottom:4px}
+  .kw{display:grid;gap:8px;margin-top:14px}.kw div{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}.kw b{color:var(--teal)}
+  @media (max-width:640px){ .then{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="mk"><img src="img/sq-bird.png" alt=""></span><span><b>Science Quest</b><small>by Curious Nest</small></span></a>
+    <div class="who"><span id="who"></span><a class="chipbtn" href="wonder.html">← Wonder Journeys</a></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 id="title" style="font-size:clamp(22px,3vw,30px);margin-top:22px"></h1>
+  <div class="steps" id="steps"></div>
+  <div id="wq"></div>
+  <div class="stage" id="stage"></div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original stories and characters. Not affiliated with any publisher or exam board.</span></div></footer>
+
+<script src="js/wonder-kg2.js?v=1"></script>
+<script src="js/avatar.js?v=52"></script>
+<script src="js/store.js?v=45"></script>
+<script src="js/voice.js?v=1"></script>
+<script>
+(function(){
+  var V = window.SQ_VOICE, id = new URLSearchParams(location.search).get('j'), J = null;
+  Object.keys(window.SQ_WONDER || {}).forEach(function(g){ SQ_WONDER[g].journeys.forEach(function(j){ if (j.id === id) J = j; }); });
+  var stage = document.getElementById('stage');
+  if (!J) { stage.innerHTML = '<div class="panel"><h2>Journey not found</h2><p><a href="wonder.html">Back to Wonder Journeys</a></p></div>'; return; }
+  document.title = J.q + ' | Science Quest';
+  document.getElementById('title').textContent = J.child + '’s wonder';
+  var STEPS = ['Real-life story', 'Wonder question', 'Find out', 'The answer', 'Show what you know'];
+  var step = 0, page = 0, fi = 0, qi = 0, stars = 0, guess = null;
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+  window.sqNoPic = function(img){ var d = document.createElement('div'); d.className = 'ph'; d.innerHTML = '<b>'+J.icon+'</b>Picture coming soon'; img.replaceWith(d); };
+  function pic(name, alt){ return '<img src="img/wonder/'+J.id+'/'+name+'.png" alt="'+esc(alt||'')+'" onerror="sqNoPic(this)">'; }
+  function listenBtn(){ return V.can ? '<button class="chipbtn" id="listen">🔊 Read it to me</button> <button class="chipbtn" id="spd">🐢 '+V.speed()+'</button>' : ''; }
+  function wireListen(text){
+    var L = document.getElementById('listen'), S = document.getElementById('spd');
+    if (L) L.onclick = function(){ if (V.speaking()) V.stop(); else V.say(text); };
+    if (S) S.onclick = function(){ S.textContent = '🐢 ' + V.nextSpeed(); };
+  }
+  function drawSteps(){
+    document.getElementById('steps').innerHTML = STEPS.map(function(n,i){ return '<div class="stp'+(i===step?' on':i<step?' done':'')+'"><span class="n">'+(i<step?'✓':i+1)+'</span><span class="l">'+n+'</span></div>'; }).join('');
+    document.getElementById('wq').innerHTML = step >= 2 && step <= 3 ? '<div class="wq"><span>❓</span>'+esc(J.q)+'</div>' : '';
+  }
+  function go(n){ V.stop(); step = n; drawSteps(); [story, wonder, findout, answer, quiz, finish][n](); window.scrollTo({top:0,behavior:'smooth'}); }
+  function spread(picHTML, inner, nav){
+    return '<div class="spread"><div class="spic">'+picHTML+'</div><div class="reader" style="--fs:'+((function(){ try{ return localStorage.getItem('sq-fs')||'24'; }catch(e){ return '24'; } })())+'px">'+inner+'</div></div>'+(nav||'');
+  }
+
+  /* 1. Real-life story */
+  function story(){
+    var P = J.story[page];
+    stage.innerHTML = spread(pic('s'+(page+1), 'Story picture'), '<div class="tools">'+listenBtn()+'</div><p class="story-text">'+esc(P.t)+'</p>',
+      '<div class="pager"><button class="btn sec" id="prev"'+(page?'':' disabled')+'>← Back</button><div class="dots">'+J.story.map(function(_,i){ return '<i class="'+(i===page?'on':'')+'"></i>'; }).join('')+'</div>' +
+      '<button class="btn pri" id="next">'+(page < J.story.length-1 ? 'Next page →' : 'The wonder question →')+'</button></div>');
+    wireListen(P.t);
+    document.getElementById('prev').onclick = function(){ V.stop(); page--; story(); };
+    document.getElementById('next').onclick = function(){ V.stop(); if (page < J.story.length-1) { page++; story(); } else go(1); };
+  }
+  /* 2. Wonder question + guess */
+  function wonder(){
+    var order = shuffle(J.guess.map(function(_,i){ return i; }));
+    stage.innerHTML = '<div class="panel"><span class="tag">Wonder question</span><h2 class="qtitle">❓ '+esc(J.q)+'</h2>' +
+      '<p style="margin:-6px 0 16px;color:var(--muted);font-weight:700">What do you think? Scientists make a guess first, then they find out. There is no wrong guess!</p>' +
+      '<div class="guesses">'+order.map(function(i){ return '<button class="opt" data-i="'+i+'">'+esc(J.guess[i])+'</button>'; }).join('')+'</div>' +
+      '<div class="row"><span>'+listenBtn()+'</span><button class="btn pri" id="nx" disabled>Let’s find out →</button></div></div>';
+    wireListen(J.q + ' ' + order.map(function(i){ return J.guess[i]; }).join('. '));
+    var nx = document.getElementById('nx');
+    stage.querySelectorAll('.opt').forEach(function(b){ b.onclick = function(){ stage.querySelectorAll('.opt').forEach(function(x){ x.classList.remove('pick'); }); b.classList.add('pick'); guess = +b.dataset.i; nx.disabled = false; }; });
+    nx.onclick = function(){ fi = 0; go(2); };
+  }
+  /* 3. Find out, step by step */
+  function findout(){
+    var F = J.steps[fi], C = F.check, done = !C, order = C ? shuffle(C.o.map(function(_,i){ return i; })) : [];
+    stage.innerHTML = spread(pic('f'+(fi+1), F.h),
+      '<div class="tools">'+listenBtn()+'</div><span class="tag">Step '+(fi+1)+' of '+J.steps.length+'</span><h2 class="qtitle" style="margin-top:8px">'+esc(F.h)+'</h2><p class="story-text">'+esc(F.t)+'</p>' +
+      (C ? '<div class="chk"><h3>🤔 '+esc(C.q)+'</h3><div class="opts">'+order.map(function(i){ return '<button class="opt" data-i="'+i+'">'+esc(C.o[i])+'</button>'; }).join('')+'</div><p class="fb" id="fb" aria-live="polite"></p></div>' : '') +
+      (F.try ? '<div class="tryit"><b>🧪 Try it!</b>'+esc(F.try)+'<p class="safety" style="margin:6px 0 0">⚠ Always ask an adult before you start.</p></div>' : ''),
+      '<div class="pager"><button class="btn sec" id="prev">← Back</button><div class="dots">'+J.steps.map(function(_,i){ return '<i class="'+(i===fi?'on':'')+'"></i>'; }).join('')+'</div>' +
+      '<button class="btn pri" id="next"'+(done?'':' disabled')+'>'+(fi < J.steps.length-1 ? 'Next step →' : 'The answer! →')+'</button></div>');
+    wireListen(F.h + '. ' + F.t + (C ? ' ' + C.q + ' ' + order.map(function(i){ return C.o[i]; }).join('. ') : '') + (F.try ? ' Try it! ' + F.try : ''));
+    var nx = document.getElementById('next');
+    if (C) stage.querySelectorAll('.chk .opt').forEach(function(b){ b.onclick = function(){
+      if (done) return; var fb = document.getElementById('fb');
+      if (+b.dataset.i === C.a) { done = true; b.classList.add('right'); fb.innerHTML = '<b>Yes!</b> Well done.'; nx.disabled = false; }
+      else { b.classList.add('wrong'); b.disabled = true; fb.innerHTML = '<b>Not quite.</b> Read it again and have another go.'; }
+    }; });
+    document.getElementById('prev').onclick = function(){ V.stop(); if (fi) { fi--; findout(); } else go(1); };
+    nx.onclick = function(){ V.stop(); if (fi < J.steps.length-1) { fi++; findout(); window.scrollTo({top:0,behavior:'smooth'}); } else go(3); };
+  }
+  /* 4. The answer */
+  function answer(){
+    var g = guess == null ? '' : J.guess[guess];
+    stage.innerHTML = spread(pic('a', 'The answer'),
+      '<div class="tools">'+listenBtn()+'</div><span class="tag">💡 The answer</span><p class="story-text" style="margin-top:10px">'+esc(J.answer.t)+'</p>' +
+      '<div class="then"><div class="a"><small>I used to think…</small>'+esc(g || '…')+'</div><div class="b"><small>Now I know…</small>'+esc(J.answer.t.split(/(?<=[.!])\s/)[0])+'</div></div>' +
+      '<h3 style="margin-top:18px">📖 Science words</h3><div class="kw">'+J.words.map(function(w){ return '<div><b>'+esc(w[0])+'</b>: '+esc(w[1])+'</div>'; }).join('')+'</div>',
+      '<div class="pager"><button class="btn sec" id="prev">← Back</button><span></span><button class="btn pri" id="next">Show what you know →</button></div>');
+    wireListen(J.answer.t + ' Science words. ' + J.words.map(function(w){ return w[0] + '. ' + w[1]; }).join(' '));
+    document.getElementById('prev').onclick = function(){ fi = J.steps.length-1; go(2); };
+    document.getElementById('next').onclick = function(){ qi = 0; stars = 0; go(4); };
+  }
+  /* 5. Quick quiz */
+  function quiz(){
+    var Q = J.quiz[qi], order = shuffle(Q.o.map(function(_,i){ return i; })), tries = 0, done = false;
+    stage.innerHTML = '<div class="panel"><span class="tag">Show what you know</span><h2 class="qtitle">'+esc(Q.q)+'</h2><div class="opts">' +
+      order.map(function(i){ return '<button class="opt" data-i="'+i+'">'+esc(Q.o[i])+'</button>'; }).join('') + '</div><p class="fb" id="fb" aria-live="polite"></p>' +
+      '<div class="row"><span class="stars">Question '+(qi+1)+' of '+J.quiz.length+' · ★ '+stars+'</span><span>'+listenBtn()+' <button class="btn pri" id="nx" disabled>Next →</button></span></div></div>';
+    wireListen(Q.q + ' ' + order.map(function(i){ return Q.o[i]; }).join('. '));
+    var nx = document.getElementById('nx'), fb = document.getElementById('fb');
+    stage.querySelectorAll('.opt').forEach(function(b){ b.onclick = function(){
+      if (done) return; tries++;
+      if (+b.dataset.i === Q.a) { done = true; b.classList.add('right'); if (tries === 1) stars++; fb.innerHTML = '<b>'+(tries===1?'Brilliant!':'You got there!')+'</b>'; nx.disabled = false; stage.querySelector('.stars').textContent = 'Question '+(qi+1)+' of '+J.quiz.length+' · ★ '+stars; }
+      else { b.classList.add('wrong'); b.disabled = true; fb.innerHTML = '<b>Not quite.</b> Try again.'; }
+    }; });
+    nx.onclick = function(){ V.stop(); if (qi < J.quiz.length-1) { qi++; quiz(); } else go(5); };
+  }
+  function finish(){
+    SQ_STORE.badge(J.id);
+    if (SQ_STORE.read) SQ_STORE.read(J.id, stars, J.quiz.length, {});
+    SQ_STORE.note({ title: J.q, q: J.q, guess: guess == null ? '' : J.guess[guess], found: J.answer.t });
+    document.querySelectorAll('.stp').forEach(function(s){ s.className = 'stp done'; s.querySelector('.n').textContent = '✓'; });
+    stage.innerHTML = '<div class="finish"><div class="medal" style="font-size:80px">'+J.icon+'</div><h2>You earned the '+esc(J.badge)+' badge!</h2>' +
+      '<p>You wondered, found out step by step and answered '+stars+' of '+J.quiz.length+' questions first time.</p>' +
+      '<p class="coinwin">🪙 +20 coins! Spend them in <a href="lab.html">My Scientist</a>.</p>' +
+      '<a class="btn pri" href="wonder.html">More Wonder Journeys</a> <button class="btn sec" id="again">Start again</button></div>';
+    document.getElementById('again').onclick = function(){ page = 0; fi = 0; qi = 0; stars = 0; guess = null; go(0); };
+  }
+  SQ_STORE.chip(document.getElementById('who'));
+  drawSteps(); story();
+})();
+</script>
+<script src="js/nav.js?v=55"></script>
+</body>
+</html>

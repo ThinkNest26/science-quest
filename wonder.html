@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wonder Journeys | Science Quest by Curious Nest</title>
+<link rel="icon" type="image/png" href="img/sq-favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/app.css?v=45">
+<style>
+  .wj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:14px}
+  .wj{display:flex;flex-direction:column;background:#fff;border:1.5px solid var(--line);border-radius:20px;overflow:hidden;text-decoration:none;color:var(--ink);transition:transform .15s}
+  .wj:hover{transform:translateY(-3px)}
+  .wj .cov{height:150px;display:grid;place-items:center;font-size:64px;background:#EEF6FF;position:relative}
+  .wj .cov img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}
+  .wj .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .wj .q{font-family:Nunito,sans-serif;font-weight:900;font-size:18px;line-height:1.3}
+  .wj .who{color:var(--muted);font-weight:800;font-size:13px}
+  .wj .meta{margin-top:auto;display:flex;justify-content:space-between;font-weight:800;font-size:13px}
+  .wj .done{color:var(--tealD)}
+  .wj-intro{display:flex;gap:14px;align-items:center;background:#FFF8E6;border-radius:18px;padding:14px 18px;margin-top:10px;font-weight:700;color:var(--ink2)}
+  .wj-intro b{color:var(--ink)}
+  .wj-steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .wj-steps span{background:#fff;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;font-weight:800;font-size:13px}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="index.html"><span class="mk"><img src="img/sq-bird.png" alt=""></span><span><b>Science Quest</b><small>by Curious Nest</small></span></a>
+    <div class="who"><span id="who"></span></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="lhead">
+    <h1>🔎 Wonder Journeys</h1>
+    <p>Every journey starts with a real-life moment and a wonder question. Make your guess, find out step by step, and discover the answer!</p>
+    <div class="wj-steps"><span>📖 Real-life story</span><span>❓ Wonder question</span><span>🔎 Find out</span><span>💡 The answer</span><span>⭐ Show what you know</span></div>
+  </div>
+  <div class="grades" id="grades"></div>
+  <div id="topics"></div>
+</main>
+
+<footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original stories and characters. Not affiliated with any publisher or exam board.</span></div></footer>
+
+<script src="js/wonder-kg2.js?v=1"></script>
+<script src="js/avatar.js?v=52"></script>
+<script src="js/store.js?v=45"></script>
+<script>
+(function(){
+  var GR = [['kg2','KG2','Year 1'],['g1','Grade 1','Year 2'],['g2','Grade 2','Year 3'],['g3','Grade 3','Year 4'],['g4','Grade 4','Year 5'],['g5','Grade 5','Year 6']];
+  var W = window.SQ_WONDER || {}, got = SQ_STORE.data().badges, cur = 'kg2', gEl = document.getElementById('grades');
+  function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  GR.forEach(function(g){
+    var ready = !!W[g[0]], b = document.createElement('button'); b.dataset.g = g[0];
+    b.className = 'grade' + (g[0]===cur ? ' on' : '') + (ready ? '' : ' soon');
+    b.innerHTML = g[1] + '<small>' + g[2] + (ready ? '' : ' · coming soon') + '</small>';
+    if (ready) b.onclick = function(){ cur = g[0]; render(); };
+    gEl.appendChild(b);
+  });
+  function render(){
+    gEl.querySelectorAll('.grade').forEach(function(b){ b.classList.toggle('on', b.dataset.g === cur); });
+    var G = W[cur], t = document.getElementById('topics'), topics = [];
+    G.journeys.forEach(function(j){ if (topics.indexOf(j.topic) < 0) topics.push(j.topic); });
+    t.innerHTML = topics.map(function(tp){
+      var js = G.journeys.filter(function(j){ return j.topic === tp; });
+      return '<section class="topic-block"><div class="thead"><h2>'+esc(js[0].topicName)+'</h2><span class="portal-tag">'+G.year+'</span></div><div class="wj-grid">' +
+        js.map(function(j){
+          return '<a class="wj" href="journey.html?j='+j.id+'"><div class="cov">'+j.icon+'<img src="img/wonder/'+j.id+'/cover.png" alt="" onerror="this.remove()"></div>' +
+            '<div class="body"><span class="who">'+esc(j.child)+'’s wonder</span><span class="q">'+esc(j.q)+'</span>' +
+            '<div class="meta"><span>'+j.steps.length+' steps to find out</span>'+(got[j.id] ? '<span class="done">★ '+esc(j.badge)+'</span>' : '<span style="color:var(--teal)">Start →</span>')+'</div></div></a>';
+        }).join('') + '</div></section>';
+    }).join('');
+  }
+  SQ_STORE.chip(document.getElementById('who'), function(){ got = SQ_STORE.data().badges; var m = SQ_STORE.me(); if (m && W[m.grade]) cur = m.grade; render(); });
+  render();
+})();
+</script>
+<script src="js/nav.js?v=55"></script>
+</body>
+</html>
