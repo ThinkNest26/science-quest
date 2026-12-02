@@ -69,7 +69,7 @@
       var js = G.journeys.filter(function(j){ return j.topic === tp; });
       return '<section class="topic-block"><div class="thead"><h2>'+esc(js[0].topicName)+'</h2><span class="portal-tag">'+G.year+'</span></div><div class="wj-grid">' +
         js.map(function(j){
-          return '<a class="wj" href="journey.html?j='+j.id+'"><div class="cov">'+j.icon+'<img src="img/wonder/'+j.id+'/cover.png" alt="" onerror="this.remove()"></div>' +
+          return '<a class="wj" href="journey.html?j='+j.id+'"><div class="cov">'+j.icon+'<img src="img/wonder/'+j.id+'/cover.jpg" alt="" onerror="this.remove()"></div>' +
             '<div class="body"><span class="who">'+esc(j.child)+'’s wonder</span><span class="q">'+esc(j.q)+'</span>' +
             '<div class="meta"><span>'+j.steps.length+' steps to find out</span>'+(got[j.id] ? '<span class="done">★ '+esc(j.badge)+'</span>' : '<span style="color:var(--teal)">Start →</span>')+'</div></div></a>';
         }).join('') + '</div></section>';

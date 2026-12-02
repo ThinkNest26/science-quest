@@ -25,6 +25,14 @@
   .then .a{background:#F3EFFD;color:#5B45B0}.then .b{background:#E9F7F4;color:var(--tealD)}
   .then small{display:block;font-size:12px;opacity:.8;margin-bottom:4px}
   .kw{display:grid;gap:8px;margin-top:14px}.kw div{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px}.kw b{color:var(--teal)}
+  /* when a designed picture (with its own words) is there, show it big and keep the reading tools, questions and activities underneath */
+  .spread.haspic{grid-template-columns:1fr}
+  .spread.haspic .spic{position:static;background:none;padding:0}
+  .spread.haspic .story-text,.spread.haspic .reader>.qtitle,.spread.haspic .reader>.ans-text{display:none}
+  .spread.haspic .reader{padding-top:14px}
+  .wqpanel .wqpic .ph{display:none}
+  .wqpanel .wqpic img{width:100%;border-radius:18px;display:block;margin-bottom:16px}
+  .wqpanel.haspic .qtitle{display:none}
   @media (max-width:640px){ .then{grid-template-columns:1fr} }
 </style>
 </head>
@@ -62,7 +70,8 @@
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
   function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   window.sqNoPic = function(img){ var d = document.createElement('div'); d.className = 'ph'; d.innerHTML = '<b>'+J.icon+'</b>Picture coming soon'; img.replaceWith(d); };
-  function pic(name, alt){ return '<img src="img/wonder/'+J.id+'/'+name+'.png" alt="'+esc(alt||'')+'" onerror="sqNoPic(this)">'; }
+  window.sqHasPic = function(img){ var s = img.closest('.spread, .panel'); if (s) s.classList.add('haspic'); };
+  function pic(name, alt){ return '<img src="img/wonder/'+J.id+'/'+name+'.jpg" alt="'+esc(alt||'')+'" onload="sqHasPic(this)" onerror="sqNoPic(this)">'; }
   function listenBtn(){ return V.can ? '<button class="chipbtn" id="listen">🔊 Read it to me</button> <button class="chipbtn" id="spd">🐢 '+V.speed()+'</button>' : ''; }
   function wireListen(text){
     var L = document.getElementById('listen'), S = document.getElementById('spd');
@@ -91,7 +100,7 @@
   /* 2. Wonder question + guess */
   function wonder(){
     var order = shuffle(J.guess.map(function(_,i){ return i; }));
-    stage.innerHTML = '<div class="panel"><span class="tag">Wonder question</span><h2 class="qtitle">❓ '+esc(J.q)+'</h2>' +
+    stage.innerHTML = '<div class="panel wqpanel"><div class="wqpic">'+pic('q', J.q)+'</div><span class="tag">Wonder question</span><h2 class="qtitle">❓ '+esc(J.q)+'</h2>' +
       '<p style="margin:-6px 0 16px;color:var(--muted);font-weight:700">What do you think? Scientists make a guess first, then they find out. There is no wrong guess!</p>' +
       '<div class="guesses">'+order.map(function(i){ return '<button class="opt" data-i="'+i+'">'+esc(J.guess[i])+'</button>'; }).join('')+'</div>' +
       '<div class="row"><span>'+listenBtn()+'</span><button class="btn pri" id="nx" disabled>Let’s find out →</button></div></div>';
@@ -123,7 +132,7 @@
   function answer(){
     var g = guess == null ? '' : J.guess[guess];
     stage.innerHTML = spread(pic('a', 'The answer'),
-      '<div class="tools">'+listenBtn()+'</div><span class="tag">💡 The answer</span><p class="story-text" style="margin-top:10px">'+esc(J.answer.t)+'</p>' +
+      '<div class="tools">'+listenBtn()+'</div><span class="tag">💡 The answer</span><p class="story-text ans-text" style="margin-top:10px">'+esc(J.answer.t)+'</p>' +
       '<div class="then"><div class="a"><small>I used to think…</small>'+esc(g || '…')+'</div><div class="b"><small>Now I know…</small>'+esc(J.answer.t.split(/(?<=[.!])\s/)[0])+'</div></div>' +
       '<h3 style="margin-top:18px">📖 Science words</h3><div class="kw">'+J.words.map(function(w){ return '<div><b>'+esc(w[0])+'</b>: '+esc(w[1])+'</div>'; }).join('')+'</div>',
       '<div class="pager"><button class="btn sec" id="prev">← Back</button><span></span><button class="btn pri" id="next">Show what you know →</button></div>');
