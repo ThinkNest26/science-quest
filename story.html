@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/app.css?v=45">
+<style>.objbox{margin:16px 0 0;padding:12px 16px;border-radius:14px;background:var(--plumL);text-align:left}.objbox h4{margin:0 0 6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--plum)}.objbox ul{margin:0;padding-left:20px;font-size:15px;font-weight:700;line-height:1.45}.finish .objbox{max-width:620px;margin:14px auto}.tag.sci{background:#DDF3EC;color:#137A63}</style>
 </head>
 <body>
 <header class="top">
@@ -28,17 +29,27 @@
 <footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original stories and characters. Not affiliated with any publisher or exam board.</span></div></footer>
 
 <script src="js/art.js?v=45"></script>
-<script src="js/kg2.js?v=45"></script>
+<script src="js/kg2.js?v=46"></script>
 <script src="js/g1.js?v=45"></script>
 <script src="js/g2.js?v=45"></script>
 <script src="js/g3.js?v=61"></script>
 <script src="js/g4.js?v=1"></script>
+<script src="js/story-science.js?v=1"></script>
 <script src="js/avatar.js?v=52"></script>
 <script src="js/store.js?v=45"></script>
 <script>
 (function(){
   var A = window.SQ_ART, id = new URLSearchParams(location.search).get('s'), S = null;
-  Object.keys(window.SQ_GRADE).forEach(function(g){ window.SQ_GRADE[g].stories.forEach(function(s){ if (s.id===id) S = s; }); });
+  var SG = null;
+  Object.keys(window.SQ_GRADE).forEach(function(g){ window.SQ_GRADE[g].stories.forEach(function(s){ if (s.id===id) { S = s; SG = window.SQ_GRADE[g]; } }); });
+  /* science objectives and science questions for this story (js/story-science.js) */
+  var OBJ = [], SX = S && (window.SQ_SCI||{})[S.id];
+  if (S && SX) {
+    var TP = SG.topics.filter(function(t){ return t.id===S.topic; })[0] || {nc:[]};
+    OBJ = SX.obj.map(function(i){ return TP.nc[i]; }).filter(Boolean);
+    S.understand = S.understand.concat(SX.q.map(function(q){ return {q:q.q, o:q.o, a:q.a, why:q.why, type:'Science'}; }));
+  }
+  function objBox(head){ return OBJ.length ? '<div class="objbox"><h4>'+head+'</h4><ul>'+OBJ.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
   var stage = document.getElementById('stage');
   if (!S) { stage.innerHTML = '<div class="panel"><h2>Story not found</h2><p><a href="learn.html">Back to the library</a></p></div>'; return; }
   document.title = S.title + ' | Science Quest';
@@ -168,7 +179,7 @@
           '<select class="chipbtn" id="vsel" title="Choose a voice" aria-label="Choose a voice" style="max-width:170px"></select>' : '') +
           '<span class="sp"></span><button class="chipbtn" id="fsm" aria-label="Smaller text">A−</button><button class="chipbtn" id="fsp" aria-label="Bigger text">A+</button>' +
         '</div>' +
-        (P.title ? '<h2 class="story-title">'+t.html+'</h2><p style="margin:6px 0 0;color:var(--muted);font-weight:800">'+esc(S.cast)+'</p>' : '<p class="story-text" id="txt">'+t.html+'</p>') +
+        (P.title ? '<h2 class="story-title">'+t.html+'</h2><p style="margin:6px 0 0;color:var(--muted);font-weight:800">'+esc(S.cast)+'</p>'+objBox('Science objectives ('+SG.year+')') : '<p class="story-text" id="txt">'+t.html+'</p>') +
         '<div class="def" id="def"></div>' +
       '</div></div>' +
       '<div class="pager"><button class="btn sec" id="prev"'+(page?'':' disabled')+'>← Back</button>' +
@@ -208,7 +219,7 @@
   /* ---------- 2. Understand ---------- */
   function understand(){
     var Q = S.understand[qi], order = shuffle(Q.o.map(function(_,i){return i;})), tries = 0, done = false;
-    stage.innerHTML = '<div class="panel"><span class="tag">'+Q.type+'</span>' +
+    stage.innerHTML = '<div class="panel"><span class="tag'+(Q.type==='Science'?' sci':'')+'">'+(Q.type==='Science'?'Science check':Q.type)+'</span>' +
       '<h2 class="qtitle">'+esc(Q.q)+'</h2><div class="opts">' +
       order.map(function(i){ return '<button class="opt" data-i="'+i+'">'+esc(Q.o[i])+'</button>'; }).join('') +
       '</div><p class="fb" id="fb" aria-live="polite"></p>' +
@@ -312,6 +323,7 @@
     stage.innerHTML = '<div class="finish"><div class="medal">'+A.icon(S.cover[0],80)+'</div>' +
       '<h2>You earned the '+esc(S.badge)+' badge!</h2>' +
       '<p>You read the story, answered '+stars+' of '+S.understand.length+' questions first time, made a prediction and sorted like a real scientist.</p>' +
+      objBox('The science you explored') +
       '<p class="coinwin">🪙 +20 coins! Spend them on science equipment for <a href="lab.html">My Scientist</a>.</p>' +
       '<a class="btn pri" href="learn.html">Back to the library</a> <button class="btn sec" id="again">Read it again</button></div>';
     document.getElementById('again').onclick = function(){ page = 0; qi = 0; stars = 0; kinds = {}; prediction = null; go(0); };

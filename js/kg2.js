@@ -8,7 +8,7 @@ window.SQ_GRADE.kg2 = {
     {id:'plants', name:'Plants', portal:'Living Wonders', color:'leaf',
      nc:['Identify and name common wild and garden plants, including deciduous and evergreen trees','Identify and describe the basic structure of common flowering plants, including trees']},
     {id:'animals', name:'Animals, including humans', portal:'Living Wonders', color:'teal',
-     nc:['Identify and name common fish, amphibians, reptiles, birds and mammals','Identify and name carnivores, herbivores and omnivores','Describe and compare the structure of common animals']},
+     nc:['Identify and name common fish, amphibians, reptiles, birds and mammals','Identify and name carnivores, herbivores and omnivores','Describe and compare the structure of common animals','Identify, name, draw and label the basic parts of the human body and say which part of the body is associated with each sense']},
     {id:'materials', name:'Everyday materials', portal:'Matter & Magic', color:'sun',
      nc:['Tell the difference between an object and the material it is made from','Name wood, plastic, glass, metal, water and rock','Describe simple properties of materials','Compare and group materials']},
     {id:'seasons', name:'Seasonal changes', portal:'Our Amazing Planet', color:'sky',

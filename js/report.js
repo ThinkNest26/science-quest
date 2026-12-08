@@ -7,7 +7,7 @@
     {n:'Developing',      c:'#FFF0CC', t:'#8A5A00'},
     {n:'Secure',          c:'#DDF3E4', t:'#2F7A4C'}
   ];
-  var TYPES = [['Find it','Finding information'],['Word power','Understanding words'],['Think about it','Thinking and inferring'],['Order it','Putting events in order']];
+  var TYPES = [['Find it','Finding information'],['Word power','Understanding words'],['Think about it','Thinking and inferring'],['Order it','Putting events in order'],['Science','Science understanding']];
   var GR = {kg2:'KG2 (Year 1)', g1:'Grade 1 (Year 2)', g2:'Grade 2 (Year 3)', g3:'Grade 3 (Year 4)', g4:'Grade 4 (Year 5)', g5:'Grade 5 (Year 6)'};
   function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function level(rec){   // same rule as SQ_STORE.level, so the teacher page can use it without signing a child in
@@ -38,7 +38,8 @@
   var RTIP = {'Find it':'Look back in the text for the key words from the question before answering.',
               'Word power':'Talk about new words together and check the glossary in each story.',
               'Think about it':'Ask “How do you know?” and find clues in the text and pictures.',
-              'Order it':'Retell the story using first, next, then and finally.'};
+              'Order it':'Retell the story using first, next, then and finally.',
+              'Science':'Talk about the science in each story and try the hands-on activity together.'};
   function bar(p, col){ return '<span class="rbar"><b style="width:'+Math.round(p*100)+'%;background:'+(col||'#16918C')+'"></b></span>'; }
 
   function summary(grade, data){
