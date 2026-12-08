@@ -24,6 +24,9 @@
   var me = lget(LS, null);           // {code, name, grade, class}
   var data = me ? (lget(LS+'-cache', null) || blank()) : lget(LSG, blank());
 
+  /* grades the teacher has also opened for this child (besides their own grade) */
+  async function openGrades(c){ try { var r = await rpc('sq_open_grades', {p_code:c}); return Array.isArray(r) ? r : []; } catch(e){ return (me && me.open) || []; } }
+
   function cache(){ if (me) lset(LS+'-cache', data); else lset(LSG, data); }
   function today(){ return new Date().toISOString().slice(0,10); }
 
@@ -31,17 +34,20 @@
     me: function(){ return me; },
     data: function(){ return data; },
     signedIn: function(){ return !!me; },
+    /* a signed-in child sees only their own grade, plus any grade their teacher opens for them. Guests and teachers see every grade. */
+    allowed: function(g){ if (!me || !me.grade || !g) return true; return g === me.grade || (me.open || []).indexOf(g) > -1; },
     login: async function(code){
       var c = clean(code); if (c.length < 6) return 'Type the 6 letters and numbers on your code card.';
       var d; try { d = await rpc('sq_login', {p_code:c}); } catch(e){ return 'We could not reach Science Quest. Check the internet and try again.'; }
       if (!d) return 'We could not find that code. Check it with your teacher.';
       if (d.error === 'wait') return 'Too many tries. Please wait 10 minutes, then try again.';
-      me = {code:c, name:d.name, grade:d.grade, cls:d['class']}; lset(LS, me);
+      me = {code:c, name:d.name, grade:d.grade, cls:d['class']}; me.open = await openGrades(c); lset(LS, me);
       data = {badges:d.badges||{}, stars:d.stars||{}, hands:d.hands||{}, journal:d.journal||[], look:d.look||{}, skills:d.skills||{}, reading:d.reading||{}, duel:d.duel||{}}; cache();
       return null;
     },
     refresh: async function(){
       if (!me) return;
+      me.open = await openGrades(me.code); lset(LS, me);
       try { var d = await rpc('sq_login', {p_code:me.code}); if (d && !d.error) { data = {badges:d.badges||{}, stars:d.stars||{}, hands:d.hands||{}, journal:d.journal||[], look:d.look||data.look||{}, skills:d.skills||data.skills||{}, reading:d.reading||data.reading||{}, duel:d.duel||data.duel||{}}; cache(); } } catch(e){}
     },
     logout: function(){ me = null; try{ localStorage.removeItem(LS); localStorage.removeItem(LS+'-cache'); }catch(e){} data = lget(LSG, blank()); },

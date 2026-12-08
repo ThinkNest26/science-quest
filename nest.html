@@ -7,7 +7,7 @@
 <title>Opening your homework | Science Quest by Curious Nest</title>
 <link rel="icon" type="image/png" href="img/sq-favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=45">
+<link rel="stylesheet" href="css/app.css?v=60">
 <style>
   .nestbox{max-width:520px;margin:12vh auto;padding:28px;text-align:center}
   .nestbox h1{font-size:26px;margin:0 0 8px}
@@ -16,7 +16,7 @@
 </head>
 <body>
 <div class="panel nestbox"><h1 id="t">🔬 Opening your homework…</h1><p id="m">Just a moment.</p></div>
-<script src="js/store.js?v=45"></script>
+<script src="js/store.js?v=60"></script>
 <script>
 /* Homework set in Nestlings (Nestopia): the child arrives with a one-time ticket,
    is signed in to Science Quest and taken straight to the story or practice. */
@@ -43,6 +43,7 @@
   if (window.SQ_STORE.signedIn()) window.SQ_STORE.logout();
   var err = await window.SQ_STORE.login(d.code);
   if (err) return fail(err);
+  try { sessionStorage.setItem('sq-hw', d.item); } catch(e){}
   location.replace(d.kind === 'story' ? 'story.html?s=' + encodeURIComponent(d.item) : 'practice.html?o=' + encodeURIComponent(d.item));
 })();
 </script>

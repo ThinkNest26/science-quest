@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=45">
+<link rel="stylesheet" href="css/app.css?v=60">
 <style>
 .tbox{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}
 .tbox h2{font-size:22px;margin-bottom:10px}
@@ -226,19 +226,20 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     var ks = kids.filter(function(k){return k.class_id===cur;});
     var h = '<div class="tbox"><h2>'+esc(c.name)+' · '+GR[c.grade]+'</h2>'+
       '<h3 style="margin:8px 0 4px;font-size:17px">Add children</h3>'+kidTable('skt',3)+'<p class="kt-hint" id="sktm" style="color:#B4473A;opacity:1;font-weight:700"></p>'+
-      '<p style="margin-top:10px"><button class="btn pri" id="add">Add children and make codes</button> '+(ks.length?'<button class="btn sec" id="cards">Print code cards</button>':'')+' <button class="mini red" id="delc">Delete this class</button></p></div>';
+      '<p style="margin-top:10px"><button class="btn pri" id="add">Add children and make codes</button> '+(ks.length?'<button class="btn sec" id="cards">Print code cards</button>':'')+(ks.length?' <button class="btn sec" id="lvall" title="Open a lower or higher level for every child in this class">Levels for the whole class</button>':'')+' <button class="mini red" id="delc">Delete this class</button></p>'+
+      '<p style="margin:8px 0 0;font-size:13px;font-weight:700;color:var(--ink2)">Signed-in children see only their own grade. Use <b>Levels</b> to open a lower or higher grade for a child who needs support or extra challenge.</p></div>';
     if (!ks.length) return h;
     h += '<div class="tbox"><h2>Progress</h2><div class="scroll"><table class="pt"><tr><th>Child</th><th>Code</th><th>Stories</th><th>Wonder Journeys</th>'+
       G.topics.map(function(t){ return '<th>'+esc(t.name)+'<br><span style="text-transform:none;letter-spacing:0">quiz · mysteries · hands-on</span></th>'; }).join('')+'<th>Journal</th><th></th></tr>';
     ks.forEach(function(k){
       var p = prog[k.id] || {badges:{}, stars:{}, hands:{}, journal:[]};
       var nb = G.stories.filter(function(s){ return p.badges[s.id]; }).length, WJ = ((window.SQ_WONDER||{})[c.grade]||{}).journeys || [], nw = WJ.filter(function(j){ return p.badges[j.id]; }).length;
-      h += '<tr><td><b>'+esc(k.first_name)+(k.last_name?' '+esc(k.last_name):'')+'</b>'+(k.ext_ref?'<br><small style="color:var(--muted,#777)">No. '+esc(k.ext_ref)+'</small>':'')+'</td><td><span class="code">'+fmt(k.code)+'</span></td><td>'+nb+' / '+G.stories.length+'</td><td>'+(WJ.length ? nw+' / '+WJ.length : '–')+'</td>'+
+      h += '<tr><td><b>'+esc(k.first_name)+(k.last_name?' '+esc(k.last_name):'')+'</b>'+(k.ext_ref?'<br><small style="color:var(--muted,#777)">No. '+esc(k.ext_ref)+'</small>':'')+((k.open_grades||[]).length?'<br><small style="color:var(--teal);font-weight:800">Also opens: '+k.open_grades.map(function(g){ return esc(GR[g]||g); }).join(', ')+'</small>':'')+'</td><td><span class="code">'+fmt(k.code)+'</span></td><td>'+nb+' / '+G.stories.length+'</td><td>'+(WJ.length ? nw+' / '+WJ.length : '–')+'</td>'+
         G.topics.map(function(t){ var ch = CH[t.id]; if (!ch) return '<td>-</td>';
           var q = p.stars['quiz-'+c.grade+'-'+t.id]||0, m = ch.mystery.filter(function(x){ return p.stars['myst-'+x.id]; }).length;
           return '<td>'+('★★★'.slice(0,q)+'☆☆☆'.slice(0,3-q))+' · '+m+'/'+ch.mystery.length+' · '+(p.hands[ch.hands.id]?'✅':'–')+'</td>'; }).join('')+
         '<td>'+(p.journal.length?'<button class="mini" data-j="'+k.id+'">'+p.journal.length+' entries</button>':'0')+'</td>'+
-        '<td><button class="mini" data-sn="'+k.id+'" title="The number your school uses for this child. With the Whole Nest, it links their results to Nestopia.">'+(k.ext_ref?'Student no.':'Add student no.')+'</button> <button class="mini" data-nc="'+k.id+'">New code</button> <button class="mini red" data-dk="'+k.id+'">Remove</button></td></tr>';
+        '<td><button class="mini" data-lv="'+k.id+'" title="Open a lower or higher level for this child">Levels</button> <button class="mini" data-sn="'+k.id+'" title="The number your school uses for this child. With the Whole Nest, it links their results to Nestopia.">'+(k.ext_ref?'Student no.':'Add student no.')+'</button> <button class="mini" data-nc="'+k.id+'">New code</button> <button class="mini red" data-dk="'+k.id+'">Remove</button></td></tr>';
     });
     h += '</table></div></div>';
     // science knowledge against every curriculum objective, and reading
@@ -303,8 +304,28 @@ table.pt th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:v
     return h;
   }
 
+  /* open lower or higher grades for one child or the whole class */
+  function levels(list, c){
+    var own = c.grade, all = list.length > 1, d = document.createElement('div'); d.className = 'sqmodal';
+    var on = function(g){ return list.every(function(k){ return (k.open_grades||[]).indexOf(g) > -1; }); };
+    d.innerHTML = '<div class="sqbox" role="dialog" aria-label="Levels" style="max-width:440px;text-align:left"><h3>'+(all ? 'Levels for '+esc(c.name) : 'Levels for '+esc(list[0].first_name))+'</h3>'+
+      '<p style="font-weight:700;color:var(--ink2)">'+(all ? 'Every child' : esc(list[0].first_name))+' always sees '+esc(GR[own])+'. Tick any other grade to open it too: lower for support, higher for challenge.</p>'+
+      Object.keys(GR).filter(function(g){ return g !== own; }).map(function(g){ return '<label style="display:flex;gap:10px;align-items:center;font-weight:800;margin:8px 0;cursor:pointer"><input type="checkbox" value="'+g+'"'+(on(g)?' checked':'')+' style="width:20px;height:20px"> '+esc(GR[g])+'</label>'; }).join('')+
+      (all ? '<p style="font-size:13px;font-weight:700;color:#8A5A00">This replaces any levels you set for single children in this class.</p>' : '')+
+      '<p class="sqerr" id="lverr"></p><div class="sqrow"><button class="btn sec" id="lvx">Cancel</button><button class="btn pri" id="lvok">Save</button></div></div>';
+    document.body.appendChild(d);
+    d.querySelector('#lvx').onclick = function(){ d.remove(); };
+    d.querySelector('#lvok').onclick = async function(){
+      var pick = [].slice.call(d.querySelectorAll('input:checked')).map(function(x){ return x.value; }); this.disabled = true;
+      var r = await sb.from('sq_students').update({open_grades: pick}).in('id', list.map(function(k){ return k.id; }));
+      if (r.error) { this.disabled = false; d.querySelector('#lverr').textContent = /open_grades/.test(r.error.message||'') ? 'Levels need a quick database update first.' : 'Could not save. Please try again.'; return; }
+      d.remove(); await load(); home(); };
+  }
+
   function bindClass(){
     var c = classes.filter(function(x){return x.id===cur;})[0];
+    main.querySelectorAll('[data-lv]').forEach(function(b){ b.onclick = function(){ var id = b.getAttribute('data-lv'); levels(kids.filter(function(k){ return k.id === id; }), c); }; });
+    var la = document.getElementById('lvall'); if (la) la.onclick = function(){ levels(kids.filter(function(k){ return k.class_id === cur; }), c); };
     document.getElementById('add').onclick = async function(){
       var t = kidTableRead('skt'), m = document.getElementById('sktm');
       if (t.bad.length) { m.textContent = 'Every child needs a first name and a last name.'; return; }

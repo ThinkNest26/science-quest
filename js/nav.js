@@ -10,4 +10,8 @@
   hdr.appendChild(nav);
   // the old buttons in the header are no longer needed
   var who = hdr.querySelector('.who'); if (who) who.querySelectorAll('a.chipbtn').forEach(function(a){ a.remove(); });
+  // a signed-in child only sees the grades they are allowed to open
+  function lock(){ var S = window.SQ_STORE; if (!S || !S.allowed) return;
+    document.querySelectorAll('.grade[data-g], .opt2[data-g]').forEach(function(b){ var ok = S.allowed(b.getAttribute('data-g')); if (b.hidden === ok) b.hidden = !ok; }); }
+  lock(); new MutationObserver(lock).observe(document.body, {childList:true, subtree:true, attributes:true, attributeFilter:['class']});
 })();

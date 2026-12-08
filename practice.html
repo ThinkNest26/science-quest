@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/app.css?v=45">
+<link rel="stylesheet" href="css/app.css?v=60">
 <style>
   .pgrades{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 6px}
   .ptopic{margin-top:26px}
@@ -84,7 +84,7 @@
 <script src="js/practice.js?v=45"></script>
 <script src="js/practice-more.js?v=45"></script>
 <script src="js/avatar.js?v=52"></script>
-<script src="js/store.js?v=45"></script>
+<script src="js/store.js?v=60"></script>
 <script src="js/report.js?v=56"></script>
 <script>
 (function(){
@@ -100,7 +100,7 @@
   function today(){ return new Date().toISOString().slice(0,10); }
   function days(d){ return d ? Math.floor((Date.now() - new Date(d+'T00:00:00').getTime())/864e5) : 999; }
   function objById(id){ var f = null; Object.keys(P).forEach(function(g){ P[g].forEach(function(o){ if (o.id===id) f = o; }); }); return f; }
-  function nextGrade(g){ var i = GR.map(function(x){return x[0];}).indexOf(g), n = GR[i+1]; return n && P[n[0]] ? n : null; }
+  function nextGrade(g){ var i = GR.map(function(x){return x[0];}).indexOf(g), n = GR[i+1]; return n && P[n[0]] && S.allowed(n[0]) ? n : null; }
 
   /* read aloud with the friendliest lady's voice the device has */
   var canSpeak = 'speechSynthesis' in window;
@@ -288,10 +288,12 @@
   home();
   /* practice.html?o=<objective> opens that objective straight away (used by My Progress) */
   (function(){ var id = new URLSearchParams(location.search).get('o'), o = id && objById(id); if (!o) return;
-    Object.keys(P).forEach(function(g){ if (P[g].indexOf(o) > -1) grade = g; });
+    var og = Object.keys(P).filter(function(g){ return P[g].indexOf(o) > -1; })[0];
+    if (!S.allowed(og) && !(function(){ try { return sessionStorage.getItem('sq-hw') === id; } catch(e){ return false; } })()) return;
+    grade = og;
     start(shuffle(o.qs).slice(0, PER).map(function(q){ return {q:q, o:o}; }), o.short, 'practice'); })();
 })();
 </script>
-<script src="js/nav.js?v=54"></script>
+<script src="js/nav.js?v=60"></script>
 </body>
 </html>
