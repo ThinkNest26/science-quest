@@ -69,6 +69,7 @@
       // once earned, coins are never taken away: they come from objectives that have EVER been secure
       var sk = data.skills || {};
       for (var o in sk) { var r = sk[o] || {};
+        if (/^st-/.test(o)) continue;                   // story science answers (reports only, no coins)
         if (/^champ-/.test(o)) n += 50;                 // Grade Champion
         else if (/^sup-/.test(o)) { if (r.ok) n += 20; } // Super Scientist on an objective
         else if (r.s || S.level(r) === 3) n += 15;       // objective made secure
@@ -91,6 +92,14 @@
       data.skills[id] = r; cache();
       if (me) rpc('sq_track',{p_code:me.code,p_part:'skills',p_key:id,p_val:r}).catch(function(){});
       return r;
+    },
+    /* story Science check answers, per Science Practice objective (first try only): skills['st-<objective>'] = {r, n, h, d} */
+    sci: function(id, ok){
+      if (!id) return; data.skills = data.skills || {};
+      var k = 'st-'+id, r = data.skills[k] || {r:0, n:0, h:''};
+      r.n++; if (ok) r.r++; r.h = (r.h + (ok?'1':'0')).slice(-10); r.d = today();
+      data.skills[k] = r; cache();
+      if (me) rpc('sq_track',{p_code:me.code,p_part:'skills',p_key:k,p_val:r}).catch(function(){});
     },
     /* any other record in skills: Super Scientist results (sup-<objective>) and Grade Champion (champ-<grade>) */
     mark: function(key, val){

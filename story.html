@@ -34,9 +34,9 @@
 <script src="js/g2.js?v=45"></script>
 <script src="js/g3.js?v=61"></script>
 <script src="js/g4.js?v=1"></script>
-<script src="js/story-science.js?v=2"></script>
+<script src="js/story-science.js?v=3"></script>
 <script src="js/avatar.js?v=52"></script>
-<script src="js/store.js?v=60"></script>
+<script src="js/store.js?v=61"></script>
 <script>
 (function(){
   var A = window.SQ_ART, id = new URLSearchParams(location.search).get('s'), S = null;
@@ -47,7 +47,7 @@
   if (S && SX) {
     var TP = SG.topics.filter(function(t){ return t.id===S.topic; })[0] || {nc:[]};
     OBJ = SX.obj.map(function(i){ return TP.nc[i]; }).filter(Boolean);
-    S.understand = S.understand.concat(SX.q.map(function(q){ return {q:q.q, o:q.o, a:q.a, why:q.why, type:'Science', nc:TP.nc[q.ob]}; }));
+    S.understand = S.understand.concat(SX.q.map(function(q){ return {q:q.q, o:q.o, a:q.a, why:q.why, type:'Science', nc:TP.nc[q.ob], p:q.p}; }));
   }
   function objBox(head){ return OBJ.length ? '<div class="objbox"><h4>'+head+'</h4><ul>'+OBJ.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join('')+'</ul></div>' : ''; }
   var stage = document.getElementById('stage');
@@ -236,12 +236,12 @@
         var i = +b.getAttribute('data-i'); tries++;
         if (i === Q.a) {
           done = true; b.classList.add('right'); if (tries===1) stars++;
-          if (tries===1) { var kt = kinds[Q.type] || [0,0]; kinds[Q.type] = [kt[0]+1, kt[1]+1]; }
+          if (tries===1) { var kt = kinds[Q.type] || [0,0]; kinds[Q.type] = [kt[0]+1, kt[1]+1]; if (Q.p && SQ_STORE.sci) SQ_STORE.sci(Q.p, true); }
           fb.innerHTML = '<b>'+(tries===1?'Brilliant!':'You got there!')+'</b> '+esc(Q.why);
           nx.disabled = false;
           stage.querySelector('.stars').textContent = 'Question '+(qi+1)+' of '+S.understand.length+' · ★ '+stars;
         } else {
-          if (tries===1) { var kw = kinds[Q.type] || [0,0]; kinds[Q.type] = [kw[0], kw[1]+1]; }
+          if (tries===1) { var kw = kinds[Q.type] || [0,0]; kinds[Q.type] = [kw[0], kw[1]+1]; if (Q.p && SQ_STORE.sci) SQ_STORE.sci(Q.p, false); }
           b.classList.add('wrong'); b.disabled = true;
           fb.innerHTML = '<b>Not quite.</b> Have another look at the story and try again.';
         }

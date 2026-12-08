@@ -40,6 +40,7 @@
               'Think about it':'Ask “How do you know?” and find clues in the text and pictures.',
               'Order it':'Retell the story using first, next, then and finally.',
               'Science':'Talk about the science in each story and try the hands-on activity together.'};
+  function fmtD(d){ try { return new Date(d+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}); } catch(e){ return d; } }
   function bar(p, col){ return '<span class="rbar"><b style="width:'+Math.round(p*100)+'%;background:'+(col||'#16918C')+'"></b></span>'; }
 
   function summary(grade, data){
@@ -111,14 +112,18 @@
     }
     if (secure.length) h += '<h3>⭐ Strengths</h3><div class="rstrong">'+secure.map(function(x){ return '<span>'+esc(x.short)+(sk['sup-'+x.id] && sk['sup-'+x.id].ok ? ' 🌟' : '')+'</span>'; }).join('')+'</div>';
     // science knowledge
-    h += '<h3>Science knowledge</h3><p class="rnote">Each objective comes from the National Curriculum. The level is based on the child’s most recent answers in Science Practice.</p>';
+    h += '<h3>Science knowledge: objective by objective</h3><p class="rnote">Each objective comes from the National Curriculum. The level is based on the child’s most recent answers in Science Practice. <b>Practice</b> shows all answers so far, the last 10 answers (green right, red wrong) and when the objective was last practised. <b>Stories</b> shows the Science check questions in the Library stories answered right first time.</p>';
     if (!objs.length) h += '<p class="rnote">Science Practice for this grade is coming soon.</p>';
     Object.keys(topics).forEach(function(t){
       var list = objs.filter(function(x){ return x.topic===t; }); if (!list.length) return;
-      h += '<div class="rtopic"><h4>'+esc(topics[t])+'</h4><table class="rtab">';
-      list.forEach(function(x){ var r = sk[x.id], l = level(r);
-        var st = sk['sup-'+x.id];
-        h += '<tr><td><b>'+esc(x.short)+(st && st.ok ? ' 🌟' : '')+'</b><small>'+esc(x.nc)+'</small></td><td class="rc">'+chip(l)+'</td><td class="rn">'+(r && r.n ? r.r+' of '+r.n+' right' : '')+'</td></tr>'; });
+      h += '<div class="rtopic"><h4>'+esc(topics[t])+'</h4><table class="rtab rdet"><tr><th>Objective</th><th>Level</th><th>Practice</th><th>Last 10 answers</th><th>Stories</th><th>Super Scientist</th></tr>';
+      list.forEach(function(x){ var r = sk[x.id], l = level(r), a = acc(r), sr = sk['st-'+x.id];
+        var st = sk['sup-'+x.id], hh = String((r && r.h) || '');
+        h += '<tr><td><b>'+esc(x.short)+(st && st.ok ? ' 🌟' : '')+'</b><small>'+esc(x.nc)+'</small></td><td class="rc">'+chip(l)+'</td>'+
+          '<td class="rn">'+(r && r.n ? '<b>'+r.r+' of '+r.n+'</b> right ('+Math.round(r.r/r.n*100)+'%)<br><span>Recent: '+Math.round(a*100)+'%'+(r.d ? ' · last '+esc(fmtD(r.d)) : '')+'</span>' : '<span>Not practised yet</span>')+'</td>'+
+          '<td class="rdots">'+(hh ? hh.split('').map(function(c){ return '<i class="'+(c==='1'?'y':'n')+'"></i>'; }).join('') : '–')+'</td>'+
+          '<td class="rn">'+(sr && sr.n ? '<b>'+sr.r+' of '+sr.n+'</b> ('+Math.round(sr.r/sr.n*100)+'%)' : '<span>–</span>')+'</td>'+
+          '<td class="rn">'+(st ? (st.ok ? '🌟 Earned' : 'Tried') : '–')+'</td></tr>'; });
       h += '</table></div>';
     });
     // reading
@@ -163,7 +168,7 @@
     '.rtiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 6px}.rtile{background:#F7F9FB;border-radius:14px;padding:12px}.rtile b{display:block;font-size:24px;font-weight:900;color:#16918C}.rtile span{font-size:13px;font-weight:700;color:#4A5677}'+
     '.rep h3{font-size:20px;margin:22px 0 6px}.rep h4{font-size:16px;margin:10px 0 6px}.rnote{color:#6B7591;font-weight:700;font-size:13px;margin:0 0 8px}'+
     '.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{border-bottom:1px solid #EEF1F5;padding:8px 6px;text-align:left;vertical-align:top}.rtab th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:#6B7591}'+
-    '.rtab small{display:block;color:#6B7591;font-weight:600;margin-top:2px;font-size:12px}.rc{width:140px}.rn{width:110px;color:#4A5677;font-weight:700;font-size:13px}'+
+    '.rtab small{display:block;color:#6B7591;font-weight:600;margin-top:2px;font-size:12px}.rc{width:140px}.rn{width:110px;color:#4A5677;font-weight:700;font-size:13px}.rn span{font-weight:600;font-size:12px;color:#6B7591}.rdet .rn{width:auto;min-width:96px}.rdots{white-space:nowrap;width:120px}.rdots i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:2px;background:#DDE3EA}.rdots i.y{background:#47A86A}.rdots i.n{background:#E0607E}@media print{.rdots i{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'+
     '.lvl{display:inline-block;border-radius:99px;padding:4px 10px;font-weight:900;font-size:12px;white-space:nowrap}'+
     '.rskills{display:grid;grid-template-columns:1fr 1fr;gap:8px 20px;margin:6px 0 12px}.rskill{display:grid;grid-template-columns:170px 1fr 60px;align-items:center;gap:8px;font-weight:800;font-size:14px}.rskill em{font-style:normal;color:#4A5677;font-size:13px}'+
     '.rbar{display:block;height:12px;background:#EEF1F5;border-radius:99px;overflow:hidden}.rbar b{display:block;height:100%;border-radius:99px}'+
