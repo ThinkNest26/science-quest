@@ -53,7 +53,10 @@
     gEl.appendChild(b);
   });
   function render(){
+    var t0 = document.getElementById('topics');
+    if (!window.SQ_GRADE[cur] || !SQ_STORE.allowed(cur)) cur = GR.map(function(g){ return g[0]; }).filter(function(g){ return window.SQ_GRADE[g] && SQ_STORE.allowed(g); })[0] || null;
     gEl.querySelectorAll('.grade').forEach(function(b){ b.classList.toggle('on', b.dataset.g === cur); });
+    if (!cur) { t0.innerHTML = '<div class="panel" style="text-align:center"><h2>Coming soon for your grade</h2><p>New stories for your grade are on their way. Ask your teacher if you would like to try another level.</p></div>'; document.getElementById('badges').innerHTML = ''; return; }
     var G = window.SQ_GRADE[cur], A = window.SQ_ART;
     var bl = document.getElementById('badges'); bl.innerHTML = '';
     G.stories.forEach(function(s){

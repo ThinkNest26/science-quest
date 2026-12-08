@@ -63,8 +63,12 @@
     gEl.appendChild(b);
   });
   function render(){
+    var t = document.getElementById('topics');
+    // a signed-in child only sees levels they are allowed; if their grade has no journeys yet, say so
+    if (!W[cur] || !SQ_STORE.allowed(cur)) cur = GR.map(function(g){ return g[0]; }).filter(function(g){ return W[g] && SQ_STORE.allowed(g); })[0] || null;
     gEl.querySelectorAll('.grade').forEach(function(b){ b.classList.toggle('on', b.dataset.g === cur); });
-    var G = W[cur], t = document.getElementById('topics'), topics = [];
+    if (!cur) { t.innerHTML = '<div class="panel" style="text-align:center"><h2>Coming soon for your grade</h2><p>New Wonder Journeys for your grade are on their way. Ask your teacher if you would like to try another level.</p></div>'; return; }
+    var G = W[cur], topics = [];
     G.journeys.forEach(function(j){ if (topics.indexOf(j.topic) < 0) topics.push(j.topic); });
     t.innerHTML = topics.map(function(tp){
       var js = G.journeys.filter(function(j){ return j.topic === tp; });
