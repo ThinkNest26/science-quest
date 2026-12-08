@@ -24,6 +24,7 @@
   .mix{border:2px solid var(--teal);background:#fff;color:var(--tealD);font-weight:900;border-radius:12px;padding:9px 14px;cursor:pointer}
   .qcard{background:#fff;border:1.5px solid var(--line);border-radius:24px;padding:20px 22px;margin-top:18px;max-width:760px;margin-left:auto;margin-right:auto}
   .qtop{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:900;color:var(--muted)}
+  .qnc{margin:6px 0 0;font-size:14px;font-weight:700;color:var(--ink2);line-height:1.4}
   .qobj{font-size:13px;color:var(--teal);font-weight:900;text-transform:uppercase;letter-spacing:.05em}
   .qpic{margin:14px 0}
   .qtext{font-size:22px;font-weight:900;line-height:1.35;margin:10px 0 14px}
@@ -70,7 +71,7 @@
 
 <main class="wrap" id="main"></main>
 
-<footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original questions based on the National Curriculum for England. Not affiliated with any publisher or exam board.</span></div></footer>
+<footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Hub</a></span><span>Original questions based on the National Curriculum for England. Not affiliated with any publisher or exam board.</span></div></footer>
 
 <script src="js/art.js?v=45"></script>
 <script src="js/kg2.js?v=46"></script>
@@ -84,7 +85,7 @@
 <script src="js/practice-more.js?v=45"></script>
 <script src="js/avatar.js?v=52"></script>
 <script src="js/store.js?v=45"></script>
-<script src="js/report.js?v=55"></script>
+<script src="js/report.js?v=56"></script>
 <script>
 (function(){
   var S = SQ_STORE, P = SQ_PRAC, T = SQ_PRAC_TOPICS, R = SQ_REPORT, M = window.SQ_PRAC_MORE || {}, main = document.getElementById('main');
@@ -159,6 +160,7 @@
     var it = sess.items[sess.i], q = it.q, pics = !!q.pic, duel = sess.mode==='duel';
     var order = shuffle(q.o.map(function(_,i){return i;}));
     var h = '<div class="qcard'+(sess.mode==='super'?' super':'')+'"><div class="qtop"><span class="qobj">'+(sess.mode==='super'?'🌟 Super Scientist · ':duel?'⚔️ Challenge · ':sess.mode==='review'?'⏰ Review · ':'')+esc(it.o.short)+'</span><span>Question '+(sess.i+1)+' of '+sess.items.length+(duel?' · ⏱ <b id="clock">0</b>s':'')+'</span></div>'+
+      (it.o.nc ? '<p class="qnc">Objective: '+esc(it.o.nc)+'</p>' : '')+
       '<div class="pbar"><b style="width:'+(sess.i/sess.items.length*100)+'%"></b></div>'+
       (q.v ? '<div class="qpic">'+SQ_VIS(q.v)+'</div>' : '')+
       '<div class="qtext">'+esc(q.q)+'</div>'+
@@ -219,7 +221,7 @@
     main.innerHTML = '<p class="noprint" style="margin-top:20px"><button class="btn pri" onclick="window.print()">🖨 Print</button> <button class="btn sec" id="bk">Back</button></p>'+
       '<div class="ccert"><img src="img/sq-bird.png" alt="" width="90" height="90"><h1>Grade Champion</h1><p>This certificate is awarded to</p><div class="nm">'+(m?esc(m.name):'&nbsp;')+'</div>'+
       '<p>for making every National Curriculum science objective for <b>'+g[1]+' ('+g[2]+')</b> secure in Science Practice'+(stars?', and earning <b>'+stars+' Super Scientist star'+(stars>1?'s':'')+'</b>':'')+'.</p>'+
-      '<p class="dt">'+new Date(c.d || Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</p><p class="by">Science Quest by Curious Nest · Powered by ThinkNest Education</p></div>';
+      '<p class="dt">'+new Date(c.d || Date.now()).toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'</p><p class="by">Science Quest by Curious Nest · Powered by ThinkNest Hub</p></div>';
     document.getElementById('bk').onclick = home; window.scrollTo({top:0});
   }
 

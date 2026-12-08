@@ -154,7 +154,7 @@
       h += '</table>';
     }
     if (o.forParents) h += '<p class="rnote" style="margin-top:14px">Ideas for home: read a Science Quest story together, ask your child to explain what they found out, and try a hands-on challenge from the Science Challenges page.</p>';
-    h += '<p class="rfoot">Science Quest by Curious Nest · Powered by ThinkNest Education</p></div>';
+    h += '<p class="rfoot">Science Quest by Curious Nest · Powered by ThinkNest Hub</p></div>';
     return h;
   }
 

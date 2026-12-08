@@ -30,11 +30,12 @@
   <div id="play" hidden>
     <button class="chipbtn" id="back" style="margin-top:22px">← All challenges</button>
     <h1 id="ptitle" style="font-size:clamp(24px,3.4vw,32px);margin-top:14px"></h1>
+    <details class="nc" id="pobj" style="margin:0 0 14px"></details>
     <div class="stage" id="stage"></div>
   </div>
 </main>
 
-<footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Education</a></span><span>Original content. Not affiliated with any publisher or exam board.</span></div></footer>
+<footer class="foot"><div class="wrap"><span>Powered by <a href="https://thinknest.education">ThinkNest Hub</a></span><span>Original content. Not affiliated with any publisher or exam board.</span></div></footer>
 
 <script src="js/art.js?v=45"></script>
 <script src="js/kg2.js?v=46"></script>
@@ -43,6 +44,7 @@
 <script src="js/g3.js?v=61"></script>
 <script src="js/g4.js?v=1"></script>
 <script src="js/challenges.js?v=53"></script>
+<script src="js/practice.js?v=53"></script>
 <script src="js/avatar.js?v=52"></script>
 <script src="js/store.js?v=45"></script>
 <script>
@@ -52,6 +54,10 @@
   var me = S.me(), qg = new URLSearchParams(location.search).get('g'), cur = (qg && C[qg]) ? qg : (me && C[me.grade]) ? me.grade : 'kg2';
   var stage = document.getElementById('stage');
   function TOP(g){ return (G[g] && G[g].topics) || (window.SQ_CHAL_TOPICS||{})[g] || []; }
+  /* the National Curriculum objectives for a topic (from Science Practice, js/practice.js) */
+  function OBJS(g, tid){ return ((window.SQ_PRAC||{})[g] || []).filter(function(o){ return o.topic===tid; }); }
+  function objList(g, tid){ var y = (GR.filter(function(x){ return x[0]===g; })[0]||[])[2] || '', L = OBJS(g, tid);
+    return L.length ? '<summary>Science objectives ('+y+')</summary><ul>'+L.map(function(o){ return '<li>'+esc(o.nc)+'</li>'; }).join('')+'</ul>' : ''; }
   function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
   function shuffle(a){ a = a.slice(); for (var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)), t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
   function starStr(n){ return '★★★'.slice(0,n) + '☆☆☆'.slice(0,3-n); }
@@ -81,7 +87,7 @@
       var qk = 'quiz-'+cur+'-'+tp.id, qs = d.stars[qk]||0;
       var ms = ch.mystery.reduce(function(a,m){ return a + (d.stars['myst-'+m.id]?1:0); }, 0);
       var hd = !!d.hands[ch.hands.id];
-      var h = '<section class="topic-block"><div class="thead"><h2>'+esc(tp.name)+'</h2><span class="portal-tag c-'+tp.color+'">'+esc(tp.portal)+'</span></div><div class="cgrid">'+
+      var h = '<section class="topic-block"><div class="thead"><h2>'+esc(tp.name)+'</h2><span class="portal-tag c-'+tp.color+'">'+esc(tp.portal)+'</span></div>'+(objList(cur, tp.id) ? '<details class="nc" style="margin:0 0 12px">'+objList(cur, tp.id)+'</details>' : '')+'<div class="cgrid">'+
         '<button class="ccard" data-go="quiz" data-t="'+tp.id+'"><span class="ck" style="color:var(--teal)">🧠 Topic quiz</span><h3>10 quick questions</h3><p>Answer as many as you can first time.</p><span class="st">'+starStr(qs)+'</span></button>'+
         '<button class="ccard" data-go="myst" data-t="'+tp.id+'"><span class="ck" style="color:var(--plum)">🔍 Mystery pictures</span><h3>What’s happening here?</h3><p>Look closely and use your science to explain.</p><span class="st">'+ms+' / '+ch.mystery.length+' solved</span></button>'+
         '<button class="ccard" data-go="hand" data-t="'+tp.id+'"><span class="ck" style="color:#A0670A">✋ Hands-on</span><h3>'+esc(ch.hands.title)+'</h3><p>Try it at home or at school, then record what you found.</p><span class="st">'+(hd?'✅ Done!':'Not tried yet')+'</span></button>'+
@@ -94,6 +100,7 @@
     document.getElementById('home').hidden = true; document.getElementById('play').hidden = false;
     var tp = TOP(cur).filter(function(x){return x.id===tid;})[0];
     document.getElementById('ptitle').textContent = tp.name + ': ' + (kind==='quiz'?'Topic quiz':kind==='myst'?'Mystery pictures':C[cur][tid].hands.title);
+    var po = document.getElementById('pobj'); po.innerHTML = objList(cur, tid); po.hidden = !po.innerHTML;
     ({quiz:quiz, myst:myst, hand:hand})[kind](tid);
     window.scrollTo({top:0,behavior:'smooth'});
   }
