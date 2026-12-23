@@ -15,14 +15,14 @@ header.top{position:sticky;top:0;z-index:30;background:rgba(255,253,248,.94);bac
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none}
 .brand .mk{width:40px;height:40px;border-radius:12px;background:var(--tealL);display:grid;place-items:center;overflow:hidden}
 .brand .mk img{width:34px;height:34px;object-fit:contain}
-.brand b{font-size:18px;font-weight:900;color:var(--teal);line-height:1}
+.brand b{font-size:18px;font-weight:900;color:var(--tealD);line-height:1}
 .brand small{display:block;font-size:11px;font-weight:800;color:var(--muted);margin-top:3px}
 .chipbtn{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:8px 14px;font-weight:800;font-size:14px;color:var(--ink);cursor:pointer;text-decoration:none}
 .chipbtn:hover{border-color:var(--teal)}
 .chipbtn[aria-pressed=true]{background:var(--plumL);border-color:var(--plum);color:var(--plum)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;text-decoration:none;font-weight:900;font-size:16px;border-radius:14px;padding:14px 22px;border:2px solid transparent;cursor:pointer;transition:transform .15s}
 .btn:hover{transform:translateY(-2px)}
-.btn.pri{background:var(--teal);color:#fff;box-shadow:0 10px 20px -10px rgba(22,145,140,.8)}
+.btn.pri{background:var(--tealD);color:#fff;box-shadow:0 10px 20px -10px rgba(22,145,140,.8)}
 .btn.sec{background:#fff;color:var(--ink);border-color:var(--line)}
 .btn[disabled]{opacity:.4;pointer-events:none}
 footer.foot{margin-top:60px;background:#22304F;color:#AEB8D0;padding:22px 0;font-size:13px;font-weight:700}
